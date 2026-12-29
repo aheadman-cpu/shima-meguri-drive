@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>島めぐりドライブ</title>
+<meta name="description" content="風景を楽しむ3Dドライブゲーム。架空の島の一周道路を、画面のバーチャルパッドで小さなレトロカーを走らせて巡る。衝突はなく、エンジン、ウインカー、ライト、ワイパーを操作でき、季節・天気・時刻・車種も変えられる。バスで停留所を回り、停車の正確さを競うバス運行と、動物を送り届けるタクシー、軽トラの宅配便、見どころのスタンプラリー、安全運転の免許試験もある。信号のある交差点で曲がれる。滝やお城、牧場、花火や虹も見られる。ドライビングシミュレーター、ドライブゲーム、癒やし系。">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light;--paper:#fffaf0;--ink:#17383b;--teal:#0f6b6b;--red:#e2492f;--S:clamp(126px,25vmin,216px);--g:clamp(12px,2.4vmin,26px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#8cc7de;color:var(--ink);font:500 16px/1.5 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(24px,6vmin,64px);z-index:5;background:linear-gradient(180deg,#0f6b6b99 0,#0f6b6b00 45%,#0f3f4400 60%,#0f3f44aa 100%);transition:opacity .7s}
+#title.off{opacity:0;pointer-events:none}
+#title h1{margin:0;font-weight:900;font-size:clamp(38px,8vmin,76px);line-height:1.05;color:#fff;text-shadow:0 3px 0 #0f4a4a55}
+#title p{margin:.7em 0 0;color:#fff;font-size:clamp(16px,2.4vmin,20px);max-width:30em;text-shadow:0 1px 6px #0f3f44aa}
+#title div:last-child{display:flex;flex-wrap:wrap;align-items:center;gap:18px 26px}
+#go{background:var(--red);color:#fff;font-weight:900;font-size:clamp(19px,3vmin,26px);padding:.75em 1.5em;border-radius:99px;box-shadow:0 5px 0 #9c2b18}
+#go:active{transform:translateY(4px);box-shadow:0 1px 0 #9c2b18}
+#go:disabled{background:#5d7f80;box-shadow:0 5px 0 #3c5c5d}
+#title .job{background:#fffaf0;color:#17383b;font-weight:900;font-size:clamp(17px,2.6vmin,23px);padding:.8em 1.4em;border-radius:99px;box-shadow:0 5px 0 #17383b66}
+#title .job:disabled{display:none}
+#title small{color:#fff;font-size:15px;line-height:1.6;text-shadow:0 1px 6px #0f3f44}
+</style>
+<canvas id="view" aria-label="3Dドライブ画面"></canvas>
+<section id="title">
+  <div><h1>島めぐりドライブ</h1><p>海岸、棚田、お城、湖、滝、花の丘、牧場、灯台。ぐるりと一周する道を、好きな速さでどうぞ。何かにぶつかることはありません。</p></div>
+  <div><button id="go" disabled>島を描いています…</button><button id="goJob" class="job" disabled>お仕事やスタンプ集め</button><small>左の丸いパッドを上へ倒すと進み、左右でハンドル。<br>手を離しても、車は道なりに走ります。交差点は、ウインカーを出すと曲がれます。</small></div>
+</section>
+
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}
+#hud.on{opacity:1}#hud.on>*,#hud.on .k{pointer-events:auto}
+#hud>*{position:absolute;pointer-events:none!important}
+.k{display:grid;place-items:center;gap:0;background:var(--paper);border-radius:16px;box-shadow:0 3px 0 #17383b55;min-width:62px;height:64px;padding:5px 8px 4px;font-size:13px;font-weight:700;line-height:1.15;white-space:nowrap}
+.k svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.k:active{transform:translateY(2px);box-shadow:0 1px 0 #17383b55}
+.k[aria-pressed=true]{background:var(--teal);color:#fff}
+.row{display:flex;gap:8px}
+#stick{left:var(--g);bottom:var(--g);width:var(--S);height:var(--S);border-radius:50%;background:#fffaf066;border:3px solid #fffaf0cc;pointer-events:none}
+#hud.on #stick{pointer-events:auto!important;touch-action:none}
+#stick i{position:absolute;color:#17383bb0;font-style:normal;font-weight:900;font-size:13px;pointer-events:none}
+#stick i:nth-child(1){top:7px;left:0;right:0;text-align:center}#stick i:nth-child(2){bottom:7px;left:0;right:0;text-align:center}
+#knob{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;background:radial-gradient(circle at 40% 32%,#fff,#efe4cd 70%);box-shadow:0 4px 0 #17383b55,inset 0 0 0 5px #0f6b6b;pointer-events:none}
+#ped{right:var(--g);bottom:var(--g);display:flex;gap:12px;align-items:flex-end}
+#ped .k{padding-inline:0;width:clamp(66px,13vmin,116px);background:linear-gradient(#5c6b6c,#38484a);color:#fff;border:3px solid #fffaf0cc;font-size:13px;align-content:end;padding-bottom:10px;background-image:repeating-linear-gradient(180deg,#0003 0 5px,transparent 5px 15px),linear-gradient(#6b7b7c,#38484a)}
+#acc{height:var(--S)}#brk{height:calc(var(--S)*.72)}
+#ped .k.on{filter:brightness(1.35);transform:translateY(4px)}
+#sig{left:var(--g);bottom:calc(var(--S) + var(--g) + 16px)}
+#sw{right:var(--g);bottom:calc(var(--S) + var(--g) + 16px)}
+#stick::before{content:'';position:absolute;inset:-10px -16px -22px -22px;border-radius:50%}
+#hud.flip #stick{left:auto;right:var(--g)}#hud.flip #ped{right:auto;left:var(--g);flex-direction:row-reverse}
+#sig .lit{background:#ffb01f;color:#4a2b00}
+#mid{left:50%;bottom:var(--g);transform:translateX(-50%);display:flex;align-items:flex-end;gap:10px}
+#meter{width:clamp(180px,31vw,350px);display:block;filter:drop-shadow(0 4px 0 #17383b44)}
+#eng{width:76px;height:76px;padding:0;align-content:center;border-radius:50%;background:var(--red);color:#fff;font-size:13px;border:4px solid #fffaf0;flex:none}
+#eng[aria-pressed=true]{background:var(--teal)}
+#eng.call{animation:call .5s 4 alternate}@keyframes call{to{transform:scale(1.18)}}
+#top{left:var(--g);top:var(--g);display:flex;gap:12px;align-items:center}
+#map{width:clamp(84px,15vmin,136px);height:clamp(84px,15vmin,136px);border-radius:50%;border:4px solid var(--paper);background:#4aa3b8;padding:0;box-shadow:0 3px 0 #17383b55}
+#hud.on #map{pointer-events:auto}
+#place{color:#fff;font-weight:900;font-size:clamp(19px,3vmin,27px);line-height:1.2;text-shadow:0 1px 6px #17383bcc,0 0 2px #17383b}
+#place span{display:block;font-weight:700;font-size:15px}
+#menu{right:var(--g);top:var(--g);flex-wrap:wrap;justify-content:flex-end}
+#toast{left:50%;top:24%;transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:700;padding:.5em 1.2em;border-radius:99px;opacity:0;transition:opacity .35s;max-width:88vw;text-align:center}
+#toast.on{opacity:.94}
+#panel{position:fixed;z-index:4;right:var(--g);top:calc(var(--g) + 70px);width:min(380px,calc(100vw - 2*var(--g)));max-height:calc(100% - var(--g)*2 - 74px);overflow-y:auto;touch-action:pan-y;background:var(--paper);border-radius:22px;padding:16px 18px 18px;box-shadow:0 8px 0 #17383b33}
+#panel h2{font-size:15px;font-weight:900;margin:12px 0 6px}#panel h2:first-child{margin-top:0}
+#panel .o{display:flex;flex-wrap:wrap;gap:7px}
+#panel button{background:#e9e3d2;border-radius:99px;min-height:44px;padding:0 15px;font-weight:700;font-size:16px;touch-action:manipulation}
+#panel button[aria-pressed=true]{background:var(--teal);color:#fff}
+.pick{width:44px;padding:0!important}.pick[aria-pressed=true]{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--teal)}
+#bus{left:var(--g);top:calc(var(--g) + clamp(84px,15vmin,136px) + 10px);width:clamp(176px,27vw,268px);background:var(--paper);border-radius:16px;box-shadow:0 3px 0 #17383b55;padding:8px 12px 9px;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 8px;line-height:1.3}
+#bus small{grid-column:1/-1;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden}#bus b{font-size:clamp(16px,2.5vmin,21px);font-weight:900;white-space:nowrap}#bus strong{font-size:clamp(16px,2.5vmin,21px);font-weight:900;color:#c23a22}
+#busG{grid-column:1/-1;position:relative;height:16px;margin-top:4px;border-radius:9px;background:linear-gradient(90deg,#d9d2be 0 75%,#ffc21a 75% 85%,#d9d2be 85%);opacity:.35}#busG.on{opacity:1}#busG i{position:absolute;top:-2px;width:20px;height:20px;margin-left:-10px;border-radius:6px;background:var(--red);border:3px solid #fff}#busG.ok i{background:#1f9d55}
+#busR{left:50%;top:calc(24% + 58px);transform:translateX(-50%);background:var(--paper);font-weight:700;padding:.5em 1em;border-radius:16px;opacity:0;transition:opacity .3s;max-width:88vw;width:max-content;text-align:center}#busR.on{opacity:1}
+#bigmap{display:block;width:100%;aspect-ratio:1;border-radius:18px;margin-bottom:12px}
+#panel p,#panel ul,#panel ol{margin:0 0 10px;font-size:16px}#panel ul,#panel ol{padding-left:1.5em}#panel .stars{font-size:34px;line-height:1.2;color:#d98a00}#panel .sm{font-size:14px;margin:10px 0 0}
+#panel .ent{display:block;width:100%;text-align:left;border-radius:16px;padding:9px 16px 10px;margin-bottom:8px;line-height:1.35}#panel .ent b{display:block;font-weight:900;font-size:18px}#panel .ent span{font-size:14px;font-weight:700}
+#panel .stamps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}#panel .stamps button{border-radius:14px;padding:8px 2px;display:grid;justify-items:center;gap:3px;background:#f3eddd}.stamps canvas{width:76px;height:76px}.stamps b{font-size:13px;font-weight:900;line-height:1.2}.stamps span{display:flex;gap:2px}.stamps i{font-style:normal;font-size:11px;width:18px;height:18px;line-height:18px;border-radius:50%;background:#ddd5c0;color:#6d6650}
+#panel .lic{display:block;width:100%;border-radius:14px;margin-bottom:12px}#panel .o+.o{margin-top:8px}
+#pop{left:50%;top:50%;margin:-120px 0 0 -100px;width:200px;display:grid;justify-items:center;opacity:0;transition:opacity .4s}#pop canvas{width:180px;height:180px;background:#fffaf0;border-radius:50%;box-shadow:0 5px 0 #17383b44}#pop b{background:var(--paper);border-radius:99px;padding:.2em 1em;margin-top:8px;font-weight:900;font-size:18px}#pop.on{opacity:1;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(2.2) rotate(-14deg)}}
+#show{position:fixed;inset:0;z-index:3;background:none;width:100%;height:100%}
+@media(max-width:820px){#sig .k,#sw .k,#menu .k{min-width:48px;padding:5px 5px 4px}.row{gap:6px}#meter{width:clamp(150px,27vw,230px)}#eng{width:70px;height:70px}}
+@media(max-width:660px){#mid{bottom:calc(var(--S) + var(--g) + 88px)}#meter{width:180px}#menu{width:172px}#place{font-size:17px;max-width:92px}#place span{display:none}}
+@media(max-height:520px){#place span,#hud.busy #place{display:none}#bus{left:calc(var(--g) + clamp(84px,15vmin,136px) + 10px);top:var(--g)}.k{height:50px}#panel{top:var(--g);max-height:calc(100% - var(--g)*2);z-index:6}:root{--S:clamp(104px,32vmin,150px)}#mid{gap:6px}}
+</style>
+<div id="hud">
+  <div id="top"><button id="map" aria-label="地図と行き先を開く"><canvas id="mapc" width="240" height="240" style="width:100%;height:100%;border-radius:50%;display:block"></canvas></button><div id="place"></div></div>
+  <div id="menu" class="row">
+    <button class="k" id="bBus"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.900l-5.600 3.100 1.300-6.200L3 9.500l6.300-.7z"/></svg>あそぶ</button>
+    <button class="k" id="bAuto" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.4"/><path d="M3.5 10.5 9.7 11.5M20.5 10.5 14.3 11.5M12 14.5V21"/></svg>おまかせ</button>
+    <button class="k" id="bCam"><svg viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.6"/><path d="M8 7l1.5-3h5L16 7"/></svg>視点</button>
+    <button class="k" id="bScene" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="17" cy="6.5" r="2.6"/><path d="M2 20 9 8l5 8 2.5-3.5L22 20z"/></svg>景色</button>
+    <button class="k" id="bSound" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h4l5 4v-13l-5 4zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg>音</button>
+    <button class="k" id="bRadio" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2.5" y="8" width="19" height="12" rx="2.5"/><circle cx="8" cy="14" r="3"/><path d="M14 12h5M14 16h5M6 8 17 3"/></svg><span>ラジオ</span></button>
+  </div>
+  <div id="sig" class="row">
+    <button class="k" id="bL" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M11 5 3 12l8 7v-4h10V9H11z"/></svg>左</button>
+    <button class="k" id="bH" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 3 22 20H2zM12 9.5 16.4 17H7.6z"/></svg>ハザード</button>
+    <button class="k" id="bR" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M13 5l8 7-8 7v-4H3V9h10z"/></svg>右</button>
+  </div>
+  <div id="sw" class="row">
+    <button class="k" id="bHorn"><svg viewBox="0 0 24 24"><path d="M3 10v4h3l11 5V5L6 10zM20.5 9v6"/></svg>ホーン</button>
+    <button class="k" id="bWip" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2.5 13C7 6 17 6 21.5 13L18 19H6zM12 19 7.5 11"/></svg><span>ワイパー</span></button>
+    <button class="k" id="bLight" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 5c7 0 9 4 9 7s-2 7-9 7c-2-4-2-10 0-14zM8 7 3 8.5M7.5 12H2.5M8 17l-5-1.5"/></svg><span>ライト</span></button>
+  </div>
+  <div id="stick"><i>すすむ</i><i>とまる</i><div id="knob"></div></div>
+  <div id="mid"><canvas id="meter" width="700" height="300"></canvas><button class="k" id="eng" aria-pressed="false">エンジン<span>始動</span></button></div>
+  <div id="ped"><button class="k" id="brk">ブレーキ</button><button class="k" id="acc">アクセル</button></div>
+  <div id="bus" hidden><small id="busP"></small><b id="busN"></b><strong id="busD"></strong><div id="busG"><i></i></div></div>
+  <div id="busR"></div>
+  <div id="pop"><canvas width="280" height="280"></canvas><b></b></div>
+  <div id="toast" role="status"></div>
+</div>
+<div id="panel" hidden></div>
+<button id="show" hidden aria-label="操作ボタンを表示する"></button>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="world.js"></script>
+<script src="net.js"></script>
+<script src="car.js"></script>
+<script src="sound.js"></script>
+<script src="extra.js"></script>
+<script src="bus.js"></script>
+<script src="taxi.js"></script>
+<script src="play.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
