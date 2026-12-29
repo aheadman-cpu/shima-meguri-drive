@@ -25,7 +25,7 @@ function txRemain(){const q=road.s[TX.i],n=mod((TX.i-S.idx)*TX.sg),b=road.n-n;if
 function mark(){const q=at(TX.i),s=TX.sg;TX.g.position.set(q.x,q.y,q.z);TX.g.rotation.y=Math.atan2(q.tx*s,q.tz*s);TX.f.rotation.x=-Math.atan2((at(TX.i+2).y-at(TX.i-2).y)*s,4*road.ds);TX.g.visible=true;TX.g.updateMatrixWorld(true);
   if(!TX.ride){TX.a=TX.g.localToWorld(new THREE.Vector3(4.3,-.03,1.2));TX.p.position.copy(TX.a);TX.p.rotation.y=TX.g.rotation.y-Math.PI/2;TX.p.visible=true}}
 const arm=()=>Object.assign(TX,{prev:null,still:0,near:false,sig:false,hint:0,flip:0});
-function taxiStart(n){S.car=5;applyCar();save();if(nearRoad(S.x,S.z,S.idx).d>13)goRoad();if(S.eng==='off')engine(true);
+function taxiStart(n){inNow(1);S.car=5;applyCar();save();if(nearRoad(S.x,S.z,S.idx).d>13)goRoad();if(S.eng==='off')engine(true);
   Object.assign(TX,{on:true,n,done:0,sales:0,happy:0,auto:false,hold:0,fare:0});$('bus').hidden=false;$('hud').classList.add('busy');seek()}
 function seek(){TX.ride=false;TX.sg=dirNow();let i,c=0;do{i=mod(S.idx+TX.sg*(45+Math.random()*70|0))}while(!okAt(i)&&c++<40);while(!okAt(i))i=mod(i+TX.sg*3);
   TX.i=i;TX.p&&(TX.p.visible=false);TX.k=((TX.k??Math.random()*5|0)+1+(Math.random()*3|0))%5;TX.p=TX.m[TX.k];TX.p.scale.setScalar(1);TX.name='お客さん';TX.fare=0;arm();mark();lampText('空車');snd.chime();toast('この先でお客さんが手をあげています');hudCard()}

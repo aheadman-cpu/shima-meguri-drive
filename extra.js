@@ -70,11 +70,11 @@ function build2(){
   // 虹
   X.rbM=new THREE.ShaderMaterial({uniforms:{o:{value:0}},transparent:true,depthWrite:false,side:2,blending:THREE.AdditiveBlending,vertexShader:'varying float r;void main(){r=length(position.xy);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float r;uniform float o;void main(){float x=(r-.9)/.1;vec3 c=clamp(vec3(abs(x*5.-1.2-3.8)*-1.+2.2,1.5-abs(x*5.-2.6),1.6-abs(x*5.-1.1)),0.,1.);c.r+=.45*smoothstep(.22,.0,x);gl_FragColor=vec4(c*o*smoothstep(0.,.14,x)*smoothstep(1.,.86,x),1.);}'});
   X.rain=new THREE.Mesh(new THREE.RingGeometry(.9,1,90,1),X.rbM);X.rain.frustumCulled=false;X.rain.visible=false;scene.add(X.rain);
-  buildNet();buildCars();buildBus();buildStops();buildTaxi();buildPlay();
+  buildNet();buildCars();buildBus();buildStops();buildTaxi();buildPlay();buildWalk();
 }
 function seasonX(s){X.koi.forEach(k=>k.on=s===0);X.snowmen.forEach(q=>q.off=s!==3)}
 const FWC=['#ff5a48','#ffc13d','#58d1ff','#7dff8a','#ff86c8','#c79bff','#fff1c0'];
-function launch(){const f=X.fw.find(f=>f.t>3);if(!f)return;const z=zoneNow,lake=z===3,q=at(S.idx+18+Math.random()*50,0);
+function launch(){const S=F();const f=X.fw.find(f=>f.t>3);if(!f)return;const z=zoneNow,lake=z===3,q=at(S.idx+18+Math.random()*50,0);
   if(lake)f.m.position.set(LAKE.x+(Math.random()-.5)*180,LAKE.y+75+Math.random()*50,LAKE.z+(Math.random()-.5)*180);else{const sd=Math.sin(S.h)*q.tx+Math.cos(S.h)*q.tz>0?1:-1,p=at(S.idx+sd*(75+Math.random()*55),-(85+Math.random()*140));f.m.position.set(p.x,p.y+58+Math.random()*42,p.z)}
   f.t=-.9;f.b=0;const u=f.m.material.uniforms;u.R.value=46+Math.random()*32;u.c1.value.set(FWC[Math.random()*7|0]);u.c2.value.set(FWC[Math.random()*7|0]);f.m.visible=true}
 let swing=0,swV=0;
@@ -83,7 +83,7 @@ function tickX(dt){const t=U.time.value,cx=cam.position.x,cz=cam.position.z;
   for(const b of X.beasts){const D=Math.hypot(b.x-cx,b.z-cz);b.m.visible=D<480;if(D>260)continue;const w=Math.sin(t*.22+b.p)>.35&&!b.k;if(w){b.h+=Math.sin(t*.4+b.p*3)*dt*.5;if(Math.hypot(b.x-b.cx,b.z-b.cz)>7)b.h=Math.atan2(b.cx-b.x,b.cz-b.z);b.x+=Math.sin(b.h)*dt*.5;b.z+=Math.cos(b.h)*dt*.5}b.m.position.set(b.x,ground(b.x,b.z)-.04+(w?Math.abs(Math.sin(t*5+b.p))*.05:0),b.z);b.m.rotation.set(!w&&!b.k?Math.max(0,Math.sin(t*.5+b.p))*.13:0,b.h+(b.k?Math.sin(t*.35+b.p)*.4:0),0)}
   for(const s of X.swan){const a=s.a+t*s.v;s.s.position.set(LAKE.x+Math.cos(a)*s.r,LAKE.y-.12+Math.sin(t*1.3+s.a)*.05,LAKE.z+Math.sin(a)*s.r);s.s.rotation.set(0,-a+(s.v>0?0:Math.PI),Math.sin(t+s.a)*.03)}
   const fa=1.45+Math.sin(t*.0035)*.75,fd=Math.cos(t*.0035)>0?1:-1;X.ferry.position.set(Math.cos(fa)*1760,-.4+Math.sin(t*.8)*.25,Math.sin(fa)*1760);X.ferry.rotation.y=Math.atan2(-Math.sin(fa)*fd,Math.cos(fa)*fd);
-  const sea=zoneNow===0||zoneNow>=6;for(const d of X.dol){d.t+=dt;if(d.t>7||!d.q&&d.t>0){d.t=0;const p=at(S.idx+(Math.sin(S.h)*road.s[S.idx].tx+Math.cos(S.h)*road.s[S.idx].tz>0?1:-1)*(24+Math.random()*22),-(105+Math.random()*50));d.q=sea&&ground(p.x,p.z)<-1.6?p:null;if(!d.q)d.t=5}
+  const sea=zoneNow===0||zoneNow>=6;for(const d of X.dol){d.t+=dt;if(d.t>7||!d.q&&d.t>0){d.t=0;const S=F(),p=at(S.idx+(Math.sin(S.h)*road.s[S.idx].tx+Math.cos(S.h)*road.s[S.idx].tz>0?1:-1)*(24+Math.random()*22),-(105+Math.random()*50));d.q=sea&&ground(p.x,p.z)<-1.6?p:null;if(!d.q)d.t=5}
     const u=d.t/1.5;d.m.visible=!!d.q&&u>0&&u<1;if(d.m.visible){const l=u*10-5;d.m.scale.setScalar(1.7);d.m.position.set(d.q.x+d.q.tx*l,-1.4+Math.sin(u*Math.PI)*4.6,d.q.z+d.q.tz*l);d.m.rotation.set(-Math.cos(u*Math.PI)*.95,Math.atan2(d.q.tx,d.q.tz),0,'YXZ')}}
   for(const k of X.koi){const g=k.g.position;k.g.visible=!!k.on&&Math.hypot(g.x-cx,g.z-cz)<700;if(k.g.visible)k.f.forEach((m,j)=>{m.rotation.set(.12+Math.sin(t*2.3+k.p+j)*.13,.9+Math.sin(t*1.1+k.p+j*.7)*.28,Math.sin(t*3+j)*.08)})}
   X.bugs.visible=S.season===1&&night>.5&&W<.2;
@@ -93,8 +93,8 @@ function tickX(dt){const t=U.time.value,cx=cam.position.x,cz=cam.position.z;
   // 虹: 雨上がりの昼間、太陽と反対の空
   X.rbT=Math.max(0,X.rbT-dt);X.rb=lerp(X.rb,X.rbT>0&&night<.25&&W<.4?1:0,1-Math.exp(-dt*.6));X.rain.visible=X.rb>.01;if(X.rain.visible){X.rbM.uniforms.o.value=X.rb*.42;const a=X.rbA??Math.atan2(-sunD.x,-sunD.z);X.rain.position.set(cx+Math.sin(a)*3400,cam.position.y-520,cz+Math.cos(a)*3400);X.rain.rotation.y=a+Math.PI;X.rain.scale.setScalar(1750)}
   // 見どころのお知らせ
-  let n=-1;if(!NET.cur)SPOTS.forEach((s,k)=>{const d=Math.abs(((S.idx-s.i+road.n*1.5)%road.n)-road.n/2);if(d<26)n=k});if(n!==X.near){X.near=n;if(n>=0&&S.started&&!busy()&&ST.go<0){const q=road.s[S.idx];toast((Math.sin(S.h)*q.tx+Math.cos(S.h)*q.tz>0?'右手に':'左手に')+SPOTS[n].n+'が見えてきます')}}
-  X.fall=clamp(1-Math.hypot(S.x-X.f.x,S.z-X.f.z)/190,0,1)**2;
+  let n=-1;if(!NET.cur&&!WK.on)SPOTS.forEach((s,k)=>{const d=Math.abs(((S.idx-s.i+road.n*1.5)%road.n)-road.n/2);if(d<26)n=k});if(n!==X.near){X.near=n;if(n>=0&&S.started&&!busy()&&ST.go<0){const q=road.s[S.idx];toast((Math.sin(S.h)*q.tx+Math.cos(S.h)*q.tz>0?'右手に':'左手に')+SPOTS[n].n+'が見えてきます')}}
+  X.fall=clamp(1-Math.hypot(F().x-X.f.x,F().z-X.f.z)/190,0,1)**2;
   // ミラーの下で揺れるお守り
   swV+=(-swing*42-swV*1.6+clamp((S.yaw||0)*S.v*.9,-9,9))*dt;swing=clamp(swing+swV*dt,-.9,.9);if(X.charm)X.charm.rotation.set(clamp((S.acc||0)*.035,-.35,.35),0,swing)}
 

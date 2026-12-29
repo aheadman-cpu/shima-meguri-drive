@@ -77,7 +77,7 @@ function plan(nr,sg,dt){NET.nj=Math.min(...NET.J.map(j=>Math.hypot(j.x-S.x,j.z-S
   if(NET.turn){NET.next=NET.plan=null;return}const n=nr.d<13?ahead_(nr.R,nr.i,sg,S.x,S.z):null;if(!n||n.d>130){NET.next=NET.plan=null;NET.said=null;NET.pd=null;return}
   const L=exits(n.j,n.a,sg),auto=S.auto||S.help===2,rt=NET.route&&NET.route.turns[0],byR=rt&&rt.j===n.j?rt.side:null,str=L.find(e=>!e.side);let w=str?0:-1;if(auto&&byR!==null)w=byR;else if(Math.abs(S.bl)===1&&n.d<60)w=S.bl;let e=L.find(e=>e.side===w)||str||L[0];
   NET.next=n;NET.plan=e;const key=n.j.k+'/'+sg+nr.R.id;
-  if(NET.said!==key&&n.d<115&&S.started){NET.said=key;NET.viaT=0;if(byR)toast(`${n.j.n}の信号を${byR<0?'左':'右'}へ曲がります`),say(`つぎの信号を、${byR<0?'左':'右'}です`);else if(!str)toast('つきあたりです。ウインカーで左右を選べます')}
+  if(NET.said!==key&&n.d<115&&S.started&&!WK.on){NET.said=key;NET.viaT=0;if(byR)toast(`${n.j.n}の信号を${byR<0?'左':'右'}へ曲がります`),say(`つぎの信号を、${byR<0?'左':'右'}です`);else if(!str)toast('つきあたりです。ウインカーで左右を選べます')}
   if(e.side&&(S.help||S.auto)){if(auto&&n.d<50&&S.bl!==e.side)blink(e.side);if(n.d<(e.side<0?isBus()?10.5:8.8:5.2)){NET.turn={r:e.r,dir:e.dir,side:e.side,j:n.j.k,t:0};NET.rt=0}}
   // 赤信号で停止線を越えたか
   const d=n.d-lineGap()+2;if(NET.pd&&NET.pd.k===key&&NET.pd.d>0&&d<=0&&S.v>1.2&&sig(n.j,n.a.g)===2&&sig(n.j,n.a.g,U.time.value-.5)===2){NET.viol++;toast('赤信号でした。つぎは停止線で止まりましょう')}NET.pd={k:key,d}}
@@ -85,5 +85,5 @@ function netCap(){let c=99;if(NET.turn)return isBus()?4.4:5;const n=NET.next,e=N
   if(S.auto||S.help===2){const d=n.d-lineGap(),s=sig(n.j,n.a.g);if(d>-2.4&&d<115&&(s===2||d>.5&&sig(n.j,n.a.g,U.time.value+d/Math.max(S.v,4)+.3)===2))c=Math.min(c,d<.35?0:Math.sqrt(3*(d-.2)))}return c}
 function netTick(){const l=lerp(1,.32,night);NET.white.color.set('#f3f1e6').multiplyScalar(l);for(const j of NET.J)for(const g of[0,1]){const s=sig(j,g);j.mat[g].forEach((m,k)=>m.color.copy(k===s?m.on:m.off))}
   set.plainM.color.set('#6d7072').multiplyScalar(lerp(1,.62,wetness));set.plainM.specular.setScalar(wetness*.42);set.plainM.shininess=lerp(4,60,wetness)}
-function placeOn(R,i,dir=1){const q=at(i,-1.9*dir,0,R);S.x=q.x;S.z=q.z;S.h=Math.atan2(q.tx*dir,q.tz*dir);S.v=S.hv=0;S.yaw=0;S.y=q.y;S.idx=nearRoad(S.x,S.z).i;NET.cur=R.id;NET.turn=null;NET.rt=0;NET.said=null;camInit=true}
+function placeOn(R,i,dir=1){const q=at(i,-1.9*dir,0,R);S.x=q.x;S.z=q.z;S.h=Math.atan2(q.tx*dir,q.tz*dir);S.v=S.hv=0;S.yaw=0;S.y=q.y;S.idx=nearRoad(S.x,S.z).i;NET.cur=R.id;NET.turn=null;NET.rt=0;NET.said=null;camInit=true;walkMoved()}
 function nearAny(){return ROADS.map(R=>nearOn(R,S.x,S.z)).sort((a,b)=>a.d-b.d)[0]}

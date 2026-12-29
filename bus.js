@@ -54,7 +54,7 @@ const cur=()=>BUS.run[BUS.k];
 function ahead(s){return((s.i-S.idx)%road.n+road.n)%road.n}
 function remain(){if(NET.cur||NET.turn)return NET.route?NET.route.dist:999;const s=cur(),q=road.s[s.i],n=ahead(s),back=n>road.n/2;if(Math.min(n,road.n-n)<18)return(q.x-S.x)*q.tx+(q.z-S.z)*q.tz;return(back&&road.n-n<60?n-road.n:n)*road.ds}
 function say(t){if(!S.snd)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.95;u.volume=.8;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-function busStart(n){S.car=4;applyCar();save();if(nearRoad(S.x,S.z,S.idx).d>13)goRoad();if(!facing())uturn();if(S.eng==='off')engine(true);
+function busStart(n){inNow(1);S.car=4;applyCar();save();if(nearRoad(S.x,S.z,S.idx).d>13)goRoad();if(!facing())uturn();if(S.eng==='off')engine(true);
   const L=[...BUS.stops].sort((a,b)=>ahead(a)-ahead(b));while(ahead(L[0])*road.ds<70)L.push(L.shift());
   Object.assign(BUS,{on:true,run:L.slice(0,n),k:0,hold:0,score:0,log:[],load:0,len:n,auto:false,flash:0});$('bus').hidden=false;$('hud').classList.add('busy');next()}
 function next(){Object.assign(BUS,{hard:0,sig:false,viol0:NET.viol,still:0,prev:null,hint:0,near:false});const s=cur();sign(s.n);snd.chime();toast('つぎは '+s.n);setTimeout(()=>say('つぎは、'+s.n+'です'),700);
@@ -70,7 +70,7 @@ function arrive(d){const e=Math.abs(d),p=e<.8?60:e<2?45:e<3.5?30:10,sm=BUS.hard<
   for(const p of BUS.pax)if(p.st===1){p.st=2;p.t=-j++*.45-.6;p.b=door()}BUS.wait=Math.max(3.2,j*.45+2.4)}
 function busTick(dt){for(const p of BUS.pax){if(p.st===1){p.m.visible=true;p.m.scale.setScalar(1);p.m.position.y=p.a.y+Math.abs(Math.sin(U.time.value*2.2+p.a.x))*.05}
     if(p.st===2||p.st===4){p.t+=dt;const u=clamp(p.t/1.1,0,1);p.m.visible=p.st===2?u<1:p.t>0;p.m.position.lerpVectors(p.a,p.b,u);p.m.position.y+=u>0&&u<1?Math.abs(Math.sin(u*9.42))*.28:0;if(p.t>0&&u<1)p.m.rotation.y=Math.atan2(p.b.x-p.a.x,p.b.z-p.a.z);if(u>=1){if(p.st===2){p.st=3;p.m.visible=false;snd.coin()}else p.st=5}}}
-  BUS.load=BUS.pax.filter(p=>p.st===3||p.st===4&&p.t<=0).length;const o=BUS.hold>0&&BUS.hold<BUS.wait-.8?1:0;busDoor.position.z=lerp(busDoor.position.z,-.1-o*.47,1-Math.exp(-dt*6));
+  BUS.load=BUS.pax.filter(p=>p.st===3||p.st===4&&p.t<=0).length;const o=BUS.hold>0&&BUS.hold<BUS.wait-.8||WK.st%2&&isBus()?1:0;busDoor.position.z=lerp(busDoor.position.z,-.1-o*.47,1-Math.exp(-dt*6));
   if(!BUS.on)return;
   if(BUS.hold){BUS.hold+=dt;if(!BUS.shut&&BUS.hold>BUS.wait-.8){BUS.shut=1;snd.door()}if(BUS.hold>BUS.wait){BUS.hold=BUS.shut=0;S.hv=0;$('busR').classList.remove('on');if(S.bl===-1)blink(-1);if(++BUS.k>=BUS.len)result();else next()}return}
   const f=facing(),d=remain();if(!f){if(!BUS.hint){BUS.hint=1;toast('バス停は反対向きです。「景色」ボタンの中のUターンで向きを変えられます')}}

@@ -24,9 +24,9 @@ function sky_(){const t=S.tod;let i=0;while(i<TOD.length-2&&t>=TOD[i+1][0])i++;c
   const w=(t-6)/12*Math.PI;sunD.set(Math.cos(w)*.92,Math.sin(w),.42).normalize();SKY.sun.value.copy(sunD);
   const ld=sunD.y>.03?sunD:SKY.moon.value;sunL.color.copy(SKY.sunC.value);sunL.intensity=lerp(a[4],b[4],f)*lerp(1,.13,ov);hemi.color.copy(a[5]).lerp(b[5],f);hemi.groundColor.copy(hemi.color).lerp(C(S.season===3?'#c8d4dc':'#8b8a62'),.6).multiplyScalar(lerp(.75,.5,night));hemi.intensity=lerp(a[6],b[6],f)*lerp(1,1.12,ov);
   scene.fog.color.copy(SKY.hor.value);scene.fog.density=lerp(.00028,.00075,ov)+W*.0011;seaU.fogD.value=scene.fog.density;seaU.light.value=lum;
-  const D=170,sh=Math.max(ld.y,.16);sunL.target.position.set(S.x+Math.sin(S.h)*28,S.y,S.z+Math.cos(S.h)*28);
+  const D=170,sh=Math.max(ld.y,.16);const f0=F(),fh=WK.on?WK.cy:S.h,fo=WK.on?12:28;sunL.target.position.set(f0.x+Math.sin(fh)*fo,f0.y,f0.z+Math.cos(fh)*fo);
   // 影のちらつき防止に位置を量子化
-  const q=.5;sunL.target.position.set(Math.round(sunL.target.position.x/q)*q,Math.round(S.y),Math.round(sunL.target.position.z/q)*q);sunL.position.copy(sunL.target.position).add(new THREE.Vector3(ld.x,sh,ld.z).normalize().multiplyScalar(D));
+  const q=.5;sunL.target.position.set(Math.round(sunL.target.position.x/q)*q,Math.round(f0.y),Math.round(sunL.target.position.z/q)*q);sunL.position.copy(sunL.target.position).add(new THREE.Vector3(ld.x,sh,ld.z).normalize().multiplyScalar(D));
   const n=sstep(.15,.7,Math.max(night,ov*.35));nightMats.forEach(([m,k])=>m.emissiveIntensity=n*k);set.glowM.opacity=n*.85;set.poolM.opacity=n*.75;set.pools.forEach(p=>p.off=n<.02);set.beamM.uniforms.o.value=night*.3;set.beam.visible=night>.02;
   set.roadM.color.setScalar(lerp(1,.62,wetness));set.roadM.specular.setScalar(wetness*.42);set.roadM.shininess=lerp(4,60,wetness);{const l=lerp(1,.32,night);BUS.yel.color.set('#f5c21b').multiplyScalar(l);BUS.wordM.color.setScalar(l)}
   fallU.lum.value=lerp(1,.45,night)}
@@ -47,7 +47,7 @@ function meter(){const g=mg,on=S.eng!=='off';g.clearRect(0,0,700,300);g.fillStyl
 
 // ---- 地図 ----
 let mapBg;function mapMake(){const c=mapBg=canvas(480,480,(g,w)=>{const d=g.createImageData(w,w);for(let j=0;j<w;j++)for(let i=0;i<w;i++){const o=(j*w+i)*4,h=ground((i/w-.5)*3300,(j/w-.5)*3300),X=(i/w-.5)*3300,Z=(j/w-.5)*3300,lk=Math.hypot(X-LAKE.x,Z-LAKE.z)<LAKE.r-15,q=h<0||lk?[74,163,184]:h<4?[234,215,166]:h<60?[136,186,96]:h<180?[92,146,82]:[166,160,140];d.data.set([...q,255],o)}g.putImageData(d,0,0);g.strokeStyle='#fffaf0';g.lineWidth=14;g.lineJoin='round';g.beginPath();road.s.forEach((q,i)=>{if(i%4===0)g.lineTo((q.x/3300+.5)*w,(q.z/3300+.5)*w)});g.closePath();for(const R of ROADS.slice(1)){R.s.forEach((q,i)=>g[i?'lineTo':'moveTo']((q.x/3300+.5)*w,(q.z/3300+.5)*w))}g.stroke();g.strokeStyle='#17383b';g.lineWidth=5;g.stroke()})}
-function mapOn(g,w,big){const z=w/240,k=big?1.15:1;g.drawImage(mapBg,0,0,w,w);mapJob(g,z,big);g.save();g.translate((S.x/3300+.5)*w,(S.z/3300+.5)*w);g.rotate(-S.h+Math.PI);g.scale(k,k);g.fillStyle=target()?'#2f79c2':'#e2492f';g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.moveTo(0,-17);g.lineTo(12,12);g.lineTo(0,6);g.lineTo(-12,12);g.closePath();g.stroke();g.fill();g.restore()}
+function mapOn(g,w,big){const z=w/240,k=big?1.15:1,o=F();g.drawImage(mapBg,0,0,w,w);mapJob(g,z,big);if(WK.on){g.save();g.translate((S.x/3300+.5)*w,(S.z/3300+.5)*w);g.scale(k,k);g.fillStyle='#0f6b6b';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.roundRect(-11,-8,22,16,5);g.stroke();g.fill();g.fillStyle='#fff';g.font='900 12px "Zen Maru Gothic",sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('車',0,1);g.restore()}g.save();g.translate((o.x/3300+.5)*w,(o.z/3300+.5)*w);g.rotate(-o.h+Math.PI);g.scale(k,k);g.fillStyle=target()?'#2f79c2':'#e2492f';g.strokeStyle='#fff';g.lineWidth=4;g.beginPath();g.moveTo(0,-17);g.lineTo(12,12);g.lineTo(0,6);g.lineTo(-12,12);g.closePath();g.stroke();g.fill();g.restore()}
 function mapDraw(){mapOn($('mapc').getContext('2d'),240,false);if(fr%12===0)mapBig()}
 
 // ---- 操作 ----
@@ -59,25 +59,25 @@ function stick(){const el=$('stick'),kn=$('knob');let id=null;const mv=e=>{const
 function hold(id,f){const el=$(id);el.addEventListener('pointerdown',e=>{try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('on');f(1);e.preventDefault()});for(const t of['pointerup','pointercancel','lostpointercapture'])el.addEventListener(t,()=>{el.classList.remove('on');f(0)})}
 const press=(id,v)=>$(id).setAttribute('aria-pressed',!!v);
 function refresh(){press('bL',S.bl===-1);press('bR',S.bl===1);press('bH',S.bl===2);press('bLight',S.light);press('bWip',S.wip);press('bAuto',S.auto);press('bSound',S.snd);press('bRadio',S.radio);$('bRadio').querySelector('span').textContent=STATIONS[S.radio];$('hud').classList.toggle('flip',S.flip);press('eng',S.eng!=='off');
-  $('bLight').querySelector('span').textContent=['ライト','ロー','ハイ'][S.light];$('bWip').querySelector('span').textContent=['ワイパー','弱','強'][S.wip];$('eng').querySelector('span').textContent=S.eng==='off'?'始動':'停止';$('mid').querySelector('canvas').style.display=S.cam===1?'none':''}
+  $('bLight').querySelector('span').textContent=['ライト','ロー','ハイ'][S.light];$('bWip').querySelector('span').textContent=['ワイパー','弱','強'][S.wip];$('eng').querySelector('span').textContent=S.eng==='off'?'始動':'停止';$('mid').querySelector('canvas').style.display=S.cam===1&&!WK.on?'none':''}
 function engine(on){if(on===undefined)on=S.eng==='off';if(on&&S.eng==='off'){S.eng='crank';S.engT=0;snd.crank()}else if(!on&&S.eng!=='off'){S.eng='off';S.auto=false;snd.stop();toast('エンジンを止めました')}refresh()}
 const blink=v=>{S.bl=S.bl===v?0:v;S.blT=0;S.blOn=!!S.bl;S.turned=0;if(S.bl)snd.tick(1);refresh()};
 const cyc=(k,n)=>{S[k]=(S[k]+1)%n;snd.click();refresh();if(keep.includes(k))save()};
 const CAMS=['車の後ろから','運転席から','遠くからゆったり'];
-function setCam(){shell.visible=bodyMesh.visible=S.cam!==1;cabin.visible=S.cam===1;look.y=look.p=0;camInit=true;refresh()}
+function setCam(){const inn=S.cam===1&&!WK.on;shell.visible=bodyMesh.visible=!inn;cabin.visible=inn;look.y=look.p=0;camInit=true;refresh()}
 function autoOn(v){if(v&&LC.on){toast('試験は自分で運転しましょう');return}S.auto=v;if(v){if(S.eng==='off')engine(true);if(nearAny().d>25)goRoad();toast('おまかせ運転: 道なりにゆっくり走ります')}else toast('自分で運転します');refresh()}
-function place(i,dir=1){const q=at(i,-1.9);S.x=q.x;S.z=q.z;S.h=Math.atan2(q.tx,q.tz);S.v=S.hv=0;S.yaw=0;S.idx=((i%road.n)+road.n)%road.n;S.y=q.y;camInit=true;NET.cur=0;NET.turn=null;NET.rt=0;NET.route=null;NET.said=null;busMoved();taxiMoved()}
-function uturn(){if(NET.cur){const R=ROADS[NET.cur],i=nearOn(R,S.x,S.z).i;placeOn(R,i,headDot(R,i)>0?-1:1);toast('反対向きになりました');return}const nr=nearRoad(S.x,S.z,S.idx),q=road.s[nr.i],sg=Math.sin(S.h)*q.tx+Math.cos(S.h)*q.tz>0?-1:1,p=at(nr.i,-1.9*sg);S.x=p.x;S.z=p.z;S.h=Math.atan2(p.tx*sg,p.tz*sg);S.v=S.hv=0;S.yaw=0;S.y=p.y;camInit=true;toast('反対向きになりました')}
+function place(i,dir=1){const q=at(i,-1.9);S.x=q.x;S.z=q.z;S.h=Math.atan2(q.tx,q.tz);S.v=S.hv=0;S.yaw=0;S.idx=((i%road.n)+road.n)%road.n;S.y=q.y;camInit=true;NET.cur=0;NET.turn=null;NET.rt=0;NET.route=null;NET.said=null;busMoved();taxiMoved();walkMoved()}
+function uturn(){if(WK.on){toast('車にのってから使えます');return}if(NET.cur){const R=ROADS[NET.cur],i=nearOn(R,S.x,S.z).i;placeOn(R,i,headDot(R,i)>0?-1:1);toast('反対向きになりました');return}const nr=nearRoad(S.x,S.z,S.idx),q=road.s[nr.i],sg=Math.sin(S.h)*q.tx+Math.cos(S.h)*q.tz>0?-1:1,p=at(nr.i,-1.9*sg);S.x=p.x;S.z=p.z;S.h=Math.atan2(p.tx*sg,p.tz*sg);S.v=S.hv=0;S.yaw=0;S.y=p.y;camInit=true;toast('反対向きになりました')}
 function goRoad(){const a=nearAny();if(a.R.id&&!BUS.on&&!TX.on)placeOn(a.R,a.i);else place(nearRoad(S.x,S.z).i);toast('道にもどりました')}
 const look={y:0,p:0,t:0};let camInit=true;
 function wire(){stick();hold('acc',v=>inp.acc=v);hold('brk',v=>inp.brk=v);hold('bHorn',v=>snd.horn(v));
   const on=(id,f)=>$(id).addEventListener('click',f);
-  on('eng',()=>engine());on('bL',()=>blink(-1));on('bR',()=>blink(1));on('bH',()=>blink(2));on('bLight',()=>cyc('light',3));on('bWip',()=>cyc('wip',3));on('bCam',()=>{cyc('cam',3);setCam();toast(CAMS[S.cam])});on('bAuto',()=>autoOn(!S.auto));
+  on('eng',()=>engine());on('bL',()=>blink(-1));on('bR',()=>blink(1));on('bH',()=>blink(2));on('bLight',()=>cyc('light',3));on('bWip',()=>cyc('wip',3));on('bCam',()=>{cyc('cam',3);setCam();toast((WK.on?['うしろから','歩く人の目線','遠くからゆったり']:CAMS)[S.cam])});on('bAuto',()=>autoOn(!S.auto));
   on('bSound',()=>{S.snd=!S.snd;snd.set(S.snd);save();refresh()});on('bRadio',()=>{S.radio=(S.radio+1)%4;snd.radio(S.radio);toast(S.radio?'ラジオ: '+STATIONS[S.radio]:'ラジオを切りました');refresh()});
-  on('bScene',()=>panel($('panel').hidden||!!$('panel').dataset.b));on('map',()=>panel($('panel').hidden,1));on('bBus',()=>jobPanel());on('show',()=>{$('show').hidden=true;$('hud').classList.add('on')});
+  on('bScene',()=>panel($('panel').hidden||!!$('panel').dataset.b));on('map',()=>panel($('panel').hidden,1));on('bBus',()=>jobPanel());on('bWalk',()=>walkBtn());on('bRide',()=>walkBtn());on('show',()=>{$('show').hidden=true;$('hud').classList.add('on')});
   let d=null;const v=$('view');v.addEventListener('pointerdown',e=>{if(!$('panel').hidden)panel(false);d=[e.pointerId,e.clientX,e.clientY];try{v.setPointerCapture(e.pointerId)}catch(_){}});v.addEventListener('pointermove',e=>{if(!d||d[0]!==e.pointerId)return;look.y-=(e.clientX-d[1])*.006;look.p=clamp(look.p+(e.clientY-d[2])*.004,-.5,.9);look.t=2.4;d=[e.pointerId,e.clientX,e.clientY]});for(const t of['pointerup','pointercancel'])v.addEventListener(t,()=>d=null);
   for(const t of['gesturestart','contextmenu','dblclick'])document.addEventListener(t,e=>e.preventDefault());
-  addEventListener('keydown',e=>{if(!S.started||e.metaKey||e.ctrlKey)return;const k=e.key.toLowerCase();if(k.startsWith('arrow')||k===' ')e.preventDefault();if(e.repeat)return;inp.key[k]=1;({e:()=>engine(),z:()=>blink(-1),x:()=>blink(1),h:()=>blink(2),l:()=>cyc('light',3),v:()=>cyc('wip',3),c:()=>$('bCam').click(),r:goRoad})[k]?.()});addEventListener('keyup',e=>delete inp.key[e.key.toLowerCase()]);addEventListener('blur',()=>{inp.key={};inp.acc=inp.brk=0;snd.horn(0)})}
+  addEventListener('keydown',e=>{if(!S.started||e.metaKey||e.ctrlKey)return;const k=e.key.toLowerCase();if(k.startsWith('arrow')||k===' ')e.preventDefault();if(e.repeat)return;inp.key[k]=1;if(k==='f'){walkBtn();return}if(WK.on&&k!=='c')return;({e:()=>engine(),z:()=>blink(-1),x:()=>blink(1),h:()=>blink(2),l:()=>cyc('light',3),v:()=>cyc('wip',3),c:()=>$('bCam').click(),r:goRoad})[k]?.()});addEventListener('keyup',e=>delete inp.key[e.key.toLowerCase()]);addEventListener('blur',()=>{inp.key={};inp.acc=inp.brk=0;snd.horn(0)})}
 function panel(show,mapFirst){const p=$('panel');p.hidden=!show;press('bScene',show);delete p.dataset.b;if(!show)return;p.replaceChildren();
   const sec=(t,opts,cur,f)=>{const h=document.createElement('h2');h.textContent=t;const o=document.createElement('div');o.className='o';opts.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;if(cur!==null)b.setAttribute('aria-pressed',cur()===i);b.onclick=()=>{snd.click();f(i);if(cur!==null)[...o.children].forEach((c,k)=>c.setAttribute('aria-pressed',cur()===k));save()};o.append(b)});p.append(h,o);return o};
   const go=()=>sec('行き先',ZONES.slice(0,8).map(z=>z[1]),null,i=>{if(locked())return;place(ZONES[i][0]+(i===0?12:i===7?2:4));panel(false)}),junc=()=>sec('信号のある交差点へ行く',NET.J.map(j=>j.n),null,i=>{if(locked())return;const j=NET.J[i];if(j.m!==undefined)place(j.m-14);else{if(BUS.on||TX.on){toast('お仕事中は行けません');return}placeOn(ROADS[1],j.arms[0].i-15)}panel(false)}),see=()=>sec('見どころへ行く',SPOTS.map(s=>s.n),null,i=>{if(locked())return;X.near=-1;place(SPOTS[i].go);panel(false)});
@@ -100,10 +100,10 @@ function panel(show,mapFirst){const p=$('panel');p.hidden=!show;press('bScene',s
 // ---- 走行 ----
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));let hintL=0,hintW=0,zoneNow=-1,wipeT=0,splashT=0,ambT=3;
 function drive(dt){
-  const k=inp.key;let st=inp.sx,up=0,dn=0;st=Math.abs(st)<.13?0:Math.sign(st)*Math.min(1,(Math.abs(st)-.13)/.72)**1.5;
-  if(Math.abs(inp.sy)>.28&&Math.abs(inp.sy)>Math.abs(inp.sx)*.45){const q=clamp((Math.abs(inp.sy)-.2)/.6,0,1);inp.sy>0?up=q:dn=q}
-  if(k.arrowleft||k.a)st=-1;if(k.arrowright||k.d)st=1;if(k.arrowup||k.w)up=1;if(k.arrowdown||k.s||k[' '])dn=1;S.st=lerp(S.st,st,1-Math.exp(-dt*(Math.abs(st)<Math.abs(S.st)?11:6.5)));if(!st&&Math.abs(S.st)<.02)S.st=0;st=S.st;up=Math.max(up,inp.acc);dn=Math.max(dn,inp.brk);
-  if(holding())up=dn=st=0;const big=isBus(),soft=S.car>3||DV.on||LC.on;S.bk=dn>0?Math.min(dn,(S.bk||0)+dt*.85):0;
+  const I=wInp(),k=I.key;let st=I.sx,up=0,dn=0;st=Math.abs(st)<.13?0:Math.sign(st)*Math.min(1,(Math.abs(st)-.13)/.72)**1.5;
+  if(Math.abs(I.sy)>.28&&Math.abs(I.sy)>Math.abs(I.sx)*.45){const q=clamp((Math.abs(I.sy)-.2)/.6,0,1);I.sy>0?up=q:dn=q}
+  if(k.arrowleft||k.a)st=-1;if(k.arrowright||k.d)st=1;if(k.arrowup||k.w)up=1;if(k.arrowdown||k.s||k[' '])dn=1;S.st=lerp(S.st,st,1-Math.exp(-dt*(Math.abs(st)<Math.abs(S.st)?11:6.5)));if(!st&&Math.abs(S.st)<.02)S.st=0;st=S.st;up=Math.max(up,I.acc);dn=Math.max(dn,I.brk);
+  if(holding()||WK.on)up=dn=st=0;const big=isBus(),soft=S.car>3||DV.on||LC.on;S.bk=dn>0?Math.min(dn,(S.bk||0)+dt*.85):0;
   if(S.auto&&dn>.3)autoOn(false);
   if(S.eng==='crank'){S.engT+=dt;S.rpm=220+Math.sin(S.engT*40)*70;if(S.engT>.95){S.eng='on';S.rpm=2100;puff(8);refresh()}}
   if(up&&S.eng==='off'){if(!S.warn){S.warn=1;toast('先にエンジンをかけてください');const b=$('eng');b.classList.remove('call');void b.offsetWidth;b.classList.add('call')}}else if(!up)S.warn=0;
@@ -118,7 +118,7 @@ function drive(dt){
   if(up||dn||S.auto||!run)S.hv=Math.max(0,v);else if(S.hold&&S.hv>1.5){a=clamp((Math.min(S.hv,top)-v)*1.3,-2.6,1.8);thr=.22}
   const bc=stopCap();if(bc<99&&v>-.01){const l=(bc-v)*3;if(l<a){a=Math.max(l,-3.8);thr=bc<.6?0:.1}}
   if(dn){if(v>.25)a-=soft?S.bk*7:dn*9;else if(run){S.revT+=dt;if(S.revT>(busy()?1.8:.35))a-=dn*2.6*(v>-5?1:0)}}else S.revT=0;if(up&&v<0&&run)a+=6;
-  let nv=v+a*dt;if(!thr&&!dn&&Math.abs(nv)<.25)nv=0;if(dn&&v>0&&nv<0)nv=0;if(holding()){nv=0;thr=0}S.v=nv;
+  let nv=v+a*dt;if(!thr&&!dn&&Math.abs(nv)<.25)nv=0;if(dn&&v>0&&nv<0)nv=0;if(holding()||WK.on){nv=0;thr=0}S.v=nv;
   const mx=Math.min(Math.abs(nv)*.15,5.8/Math.max(Math.abs(nv),1)+.12),ur=-st*mx*[.62,1,1.35][S.gain]*Math.sign(nv||1),pl=nr.lat+nv*.8*(hz*q.tx-hx*q.tz),room=S.help===2&&near&&NET.nj>20&&nv>.5&&st?1-sstep(2.4,4,-Math.sign(ur)*sg*pl):1,yaw=ur*room+assistY*Math.max(1-Math.min(1,Math.abs(st)*1.6),1-room);S.yaw=lerp(S.yaw||0,yaw,1-Math.exp(-dt*7));if(Math.abs(nv)>.05)S.h=wrap(S.h+S.yaw*dt);
   const vis=Math.abs(nv)>.5?clamp(-S.yaw/Math.max(Math.abs(nv),3)*9*Math.sign(nv),-1,1):st;S.steer=lerp(S.steer,Math.abs(st)>.05&&Math.abs(nv)<4?st:vis,1-Math.exp(-dt*8));
   S.x+=Math.sin(S.h)*nv*dt;S.z+=Math.cos(S.h)*nv*dt;if(Math.hypot(S.x,S.z)>2300){goRoad()}
@@ -138,8 +138,8 @@ function drive(dt){
   // ワイパー
   if(S.wip||wa>0){const sp=S.wip===2?4.6:2.7;if(!wdir)wipeT-=dt;if(!wdir&&S.wip&&wipeT<=0){wdir=1;snd.wipe()}if(wdir){wa+=wdir*sp*dt;if(wa>=1.75){wa=1.75;wdir=-1;snd.wipe()}if(wa<=0){wa=0;wdir=0;wipeT=S.wip===1?1.1:0}}}wipers.forEach(p=>p.rotation.z=-wa);
   // 区間名とお知らせ
-  if(NET.cur&&mr.d>70){if(zoneNow!==-2){zoneNow=-2;const p=$('place');p.textContent='まんなか町';const s=document.createElement('span');s.textContent='信号のある小さな町';p.append(s)}}else if(mr.d<60){const z=zoneOf(mr.i);if(z!==zoneNow){zoneNow=z;const p=$('place');p.textContent=ZONES[z][1];const s=document.createElement('span');s.textContent=ZONES[z][2];p.append(s)}}
-  if(night>.55&&!S.light&&!hintL&&S.started){hintL=1;toast('暗くなってきました。ライトをつけましょう')}if(night<.1)hintL=0;if(W>.5&&!S.wip&&!hintW&&S.started){hintW=1;toast('フロントガラスがぬれています。ワイパーを動かしましょう')}if(W<.1)hintW=0;
+  const zr=WK.on?WK.nr:mr;if((WK.on?WK.side<60:NET.cur)&&zr.d>70){if(zoneNow!==-2){zoneNow=-2;const p=$('place');p.textContent='まんなか町';const s=document.createElement('span');s.textContent='信号のある小さな町';p.append(s)}}else if(zr.d<(WK.on?140:60)){const z=zoneOf(zr.i);if(z!==zoneNow){zoneNow=z;const p=$('place');p.textContent=ZONES[z][1];const s=document.createElement('span');s.textContent=ZONES[z][2];p.append(s)}}
+  if(night>.55&&!S.light&&!hintL&&S.started&&!WK.on){hintL=1;toast('暗くなってきました。ライトをつけましょう')}if(night<.1)hintL=0;if(W>.5&&!S.wip&&!hintW&&S.started&&!WK.on){hintW=1;toast('フロントガラスがぬれています。ワイパーを動かしましょう')}if(W<.1)hintW=0;
   if(S.wet&&Math.abs(nv)>2&&(splashT-=dt)<0){splashT=.07;puff(2,1)}
 }
 // 排気と水しぶき
@@ -148,14 +148,15 @@ function puff(n,water){for(let i=0;i<n;i++){const p=puffs[pi=(pi+1)%30];p.t=0;p.
 
 // ---- カメラ ----
 const cp=new THREE.Vector3(),ct=new THREE.Vector3(),tv=new THREE.Vector3(),tw=new THREE.Vector3();let orb=0,camH=0;
-function camera(dt){if(look.t>0)look.t-=dt;else if(holding()&&S.cam===0){look.y=lerp(look.y,-.62,1-Math.exp(-dt*2));look.p=lerp(look.p,.12,1-Math.exp(-dt*2))}else if(Math.abs(S.v)>1||S.cam===1){const k=Math.exp(-dt*1.8);look.y=wrap(look.y)*k;look.p*=k}
+function camera(dt){if(WK.on&&S.started){walkCam(dt);camEnd(dt);return}if(look.t>0)look.t-=dt;else if(holding()&&S.cam===0){look.y=lerp(look.y,-.62,1-Math.exp(-dt*2));look.p=lerp(look.p,.12,1-Math.exp(-dt*2))}else if(Math.abs(S.v)>1||S.cam===1){const k=Math.exp(-dt*1.8);look.y=wrap(look.y)*k;look.p*=k}
   const asp=innerWidth/innerHeight,mode=S.started?S.cam:3;
   if(mode===1){cam.near=.1;cam.fov=asp<1?82:64;body.updateWorldMatrix(true,false);tv.set(-.34,1.235,-.26);body.localToWorld(tv);cam.position.copy(tv);const ly=look.y+S.steer*-.1,lp=-.035-look.p;tw.set(-.34+Math.sin(ly)*Math.cos(lp),1.235+Math.sin(lp),-.26+Math.cos(ly)*Math.cos(lp));body.localToWorld(tw);cam.up.set(0,1,0);cam.lookAt(tw)}
   else{cam.near=.5;cam.fov=asp<1?68:56;if(camInit)camH=S.h;camH+=wrap(S.h-camH)*(1-Math.exp(-dt*(mode===0?3.2:1.2)));let h=camH+look.y,D=6.6+Math.abs(S.v)*.045,up=2.35+look.p*5,ty=1.25,ah=5;const bg=isBus();if(bg){D+=5.2;up+=1.9;ty=1.9}
     if(mode===2){orb+=dt*.045;h=camH+look.y+Math.sin(orb)*1.5+.7;D=bg?18:13;up=(bg?5.4:4.2)+look.p*9;ty=1.4;ah=2}if(mode===3){orb+=RM?0:dt*.06;h=S.h+2.55+Math.sin(orb)*.28;D=(asp<1?9.5:7.6)+(bg?6:0);up=bg?2.6:1.7;ty=asp<1?1.6:1.5;ah=0}
     tv.set(S.x-Math.sin(h)*D,0,S.z-Math.cos(h)*D);const g=surface(tv.x,tv.z,nearRoad(tv.x,tv.z,S.idx));tv.y=Math.max(S.y+up,g+.7);
     tw.set(S.x+Math.sin(S.h)*ah*(1-Math.min(1,Math.abs(look.y))),S.y+ty,S.z+Math.cos(S.h)*ah*(1-Math.min(1,Math.abs(look.y))));if(camInit){cp.copy(tv);ct.copy(tw)}cp.x=tv.x;cp.z=tv.z;cp.y=lerp(cp.y,tv.y,1-Math.exp(-dt*5));ct.x=tw.x;ct.z=tw.z;ct.y=lerp(ct.y,tw.y,1-Math.exp(-dt*9));cam.position.copy(cp);cam.lookAt(ct)}
-  if(mode===3)cam.clearViewOffset();else cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*(mode===1?.04:.11),innerWidth,innerHeight);camInit=false;cam.updateProjectionMatrix();sky.position.copy(cam.position);set.sea.position.set(cam.position.x,0,cam.position.z)}
+  if(mode===3)cam.clearViewOffset();else cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*(mode===1?.04:.11),innerWidth,innerHeight);camEnd(dt)}
+function camEnd(dt){camMix(dt);camInit=false;cam.updateProjectionMatrix();sky.position.copy(cam.position);set.sea.position.set(cam.position.x,0,cam.position.z)}
 
 // ---- 画質の自動調整 ----
 const QL=[[1.6,1,1],[1.3,1,1],[1,1,1],[1,0,1],[.8,0,0]];let ql=0,fT=0,fN=0,fW=0;
@@ -165,15 +166,15 @@ let last=0,fr=0,cellT=0;
 function tick(dt){U.time.value+=dt;fr++;if(S.flow&&S.started)S.tod=(S.tod+dt/50)%24;
   const tr=S.weather===2?1:S.weather===3?.85:0,tc=[.22,.8,.96,.92][S.weather],k=1-Math.exp(-dt*.7);W=lerp(W,tr,k);if(W<.004)W=0;cover=lerp(cover,tc,k);wetness=lerp(wetness,S.weather===2?1:S.weather===3?.35:0,1-Math.exp(-dt*(tr?.5:.08)));
   if(S.weather!==S.wPrev){if(S.wPrev===2&&S.weather<2){X.rbT=80;X.rbA=undefined}S.wPrev=S.weather}
-  drive(dt);busTick(dt);taxiTick(dt);playTick(dt);netTick();sky_();camera(dt);tickX(dt);fallU.cam.value.copy(cam.position);fallU.vel.value.set(Math.sin(S.h)*S.v,0,Math.cos(S.h)*S.v);fallU.amt.value=W;const pet=S.weather<2&&W<.02&&(S.season===0&&(zoneNow===2||zoneNow===3)||S.season===2&&zoneNow===4);rain.visible=W>.01&&S.weather!==3;snow.visible=W>.01&&S.weather===3||pet;if(pet){fallU.amt.value=.8;fallU.siz.value=46;fallU.col.value.set(S.season?'#e58a34':'#ffc4d8')}else{fallU.siz.value=90;fallU.col.value.set('#fff')}
+  drive(dt);walkTick(dt);busTick(dt);taxiTick(dt);playTick(dt);netTick();sky_();camera(dt);tickX(dt);fallU.cam.value.copy(cam.position);fallU.vel.value.set(Math.sin(S.h)*S.v,0,Math.cos(S.h)*S.v);fallU.amt.value=W;const pet=S.weather<2&&W<.02&&(S.season===0&&(zoneNow===2||zoneNow===3)||S.season===2&&zoneNow===4);rain.visible=W>.01&&S.weather!==3;snow.visible=W>.01&&S.weather===3||pet;if(pet){fallU.amt.value=.8;fallU.siz.value=46;fallU.col.value.set(S.season?'#e58a34':'#ffc4d8')}else{fallU.siz.value=90;fallU.col.value.set('#fff')}
   if(fr%2===0&&(W>0||wdir||wetness>.02))rainStep(dt*2,W,S.weather===3,wdir!==0||wOld!==wa);
   spin.forEach(([o,a,s])=>o.rotation[a]+=s*dt);set.gond.forEach(g=>g.rotation.z=-set.wheel.rotation.z);drift.forEach(([g,x,y,z,p])=>g.position.set(x+Math.sin(U.time.value*.03+p)*60,y+Math.sin(U.time.value*.11+p)*7,z+Math.cos(U.time.value*.025+p)*60));
-  const sg=zoneNow===0||zoneNow>=6;set.gulls.forEach(g=>{g.visible=sg&&night<.7&&W<.3;if(!g.visible)return;const u=g.u,a=u[0]+U.time.value*u[3],q=at(S.idx+14,-48);g.position.set(q.x+Math.cos(a)*u[1],q.y+u[2],q.z+Math.sin(a)*u[1]);g.rotation.set(0,-a,-.25);const f=Math.sin(U.time.value*5+u[0]*9)*.45*(Math.sin(U.time.value*.5+u[0])>0?1:.15);g.children[0].rotation.z=f;g.children[1].rotation.z=-f});
+  const sg=zoneNow===0||zoneNow>=6;set.gulls.forEach(g=>{g.visible=sg&&night<.7&&W<.3;if(!g.visible)return;const u=g.u,a=u[0]+U.time.value*u[3],q=at(F().idx+14,-48);g.position.set(q.x+Math.cos(a)*u[1],q.y+u[2],q.z+Math.sin(a)*u[1]);g.rotation.set(0,-a,-.25);const f=Math.sin(U.time.value*5+u[0]*9)*.45*(Math.sin(U.time.value*.5+u[0])>0?1:.15);g.children[0].rotation.z=f;g.children[1].rotation.z=-f});
   puffs.forEach(p=>{if(!p.s.visible)return;p.t+=dt;const L=p.w?.7:1.5;if(p.t>L){p.s.visible=false;return}p.s.position.addScaledVector(p.v,dt);if(p.w)p.v.y-=7*dt;p.s.scale.setScalar(.35+p.t*(p.w?1:.9));p.s.material.opacity=(1-p.t/L)*(p.w?.8:.4)*lerp(1,.4,night)});
   if((cellT-=dt)<0){cellT=.25;for(const c of cells)c.q.visible=!c.q.off&&Math.hypot(c.c.x-cam.position.x,c.c.z-cam.position.z)-c.r<c.far}
   if(fr%3===0){meter();mapDraw();hudCard()}
-  snd.update({rpm:S.rpm,on:S.eng!=='off',thr:S.thr,v:S.v,rain:S.weather===3?0:W,inside:S.cam===1,open:S.car===1,wet:S.wet,off:Math.abs(S.lat||0)>5,damp:wetness,fall:X.fall||0,sea:(zoneNow===0||zoneNow>=6?1:zoneNow===3?.35:0),t:U.time.value});if((ambT-=dt)<0&&S.started){ambT=1.5+Math.random()*4;if(W<.2&&S.season!==3)night>.5?S.season!==0&&snd.cricket():snd.chirp()}}
-function draw(){if(S.cam===1&&S.started&&QL[ql][2]&&fr%3===0){car.visible=false;const q=body;q.updateWorldMatrix(true,false);tv.set(0,1.35,isBus()?-3.2:-1.6);q.localToWorld(tv);tw.set(0,1.2,-12);q.localToWorld(tw);rear.position.copy(tv);rear.lookAt(tw);const s=sunL.castShadow;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(rt);renderer.render(scene,rear);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=true;car.visible=true;if(mirrorMesh.material.map!==rt.texture){mirrorMesh.material.map=rt.texture;mirrorMesh.material.color.set('#fff');mirrorMesh.material.needsUpdate=true}}
+  snd.update({rpm:S.rpm,on:S.eng!=='off',thr:S.thr,v:S.v,rain:S.weather===3?0:W,inside:S.cam===1&&!WK.on,open:S.car===1,wet:!WK.on&&S.wet,off:!WK.on&&Math.abs(S.lat||0)>5,damp:wetness,fall:X.fall||0,sea:(zoneNow===0||zoneNow>=6?1:zoneNow===3?.35:0),t:U.time.value});if((ambT-=dt)<0&&S.started){ambT=1.5+Math.random()*4;if(W<.2&&S.season!==3)night>.5?S.season!==0&&snd.cricket():snd.chirp()}}
+function draw(){if(S.cam===1&&!WK.on&&S.started&&QL[ql][2]&&fr%3===0){car.visible=false;const q=body;q.updateWorldMatrix(true,false);tv.set(0,1.35,isBus()?-3.2:-1.6);q.localToWorld(tv);tw.set(0,1.2,-12);q.localToWorld(tw);rear.position.copy(tv);rear.lookAt(tw);const s=sunL.castShadow;renderer.shadowMap.autoUpdate=false;renderer.setRenderTarget(rt);renderer.render(scene,rear);renderer.setRenderTarget(null);renderer.shadowMap.autoUpdate=true;car.visible=true;if(mirrorMesh.material.map!==rt.texture){mirrorMesh.material.map=rt.texture;mirrorMesh.material.color.set('#fff');mirrorMesh.material.needsUpdate=true}}
   renderer.render(scene,cam)}
 function loop(t){if(!window.__stop)requestAnimationFrame(loop);const ms=t-last;last=t;if(ms<=0)return;quality(ms);tick(Math.min(ms/1000,.05));draw()}
 function begin(){snd.init();snd.set(S.snd);if(S.started)return;S.started=true;$('title').classList.add('off');$('hud').classList.add('on');setCam();camInit=true;setTimeout(()=>engine(true),500);setTimeout(()=>toast('パッドを上へ倒すか、アクセルで出発'),2100)}
