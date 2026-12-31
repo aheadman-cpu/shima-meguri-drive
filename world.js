@@ -95,7 +95,7 @@ const lam=(o={})=>new THREE.MeshLambertMaterial(o), vlam=(o={})=>lam({vertexColo
 function blob(r,x,y,z,s=.18){const g=new THREE.IcosahedronGeometry(r,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),k=1+(hash(Math.round(X*50),Math.round(Y*50+Z*77))-.5)*s*2;p.setXYZ(i,X*k,Y*k*.88,Z*k)}g.translate(x,y,z);return g}
 const cells=[];// 距離による表示切替
 const tmpC=new THREE.Color();
-function inst(geo,mat,items,{cell=450,far=1e9,cast=false,recv=false,clr=7}={}){const m={},out=[];if(clr)items=items.filter(t=>sideDist(t.x,t.z)>=clr);for(const t of items){const k=Math.floor(t.x/cell)+','+Math.floor(t.z/cell);(m[k]=m[k]||[]).push(t)}
+function inst(geo,mat,items,{cell=450,far=1e9,cast=false,recv=false,clr=7}={}){const m={},out=[];if(clr)items=items.filter(t=>sideDist(t.x,t.z)>=clr&&!onPad(t.x,t.z));for(const t of items){const k=Math.floor(t.x/cell)+','+Math.floor(t.z/cell);(m[k]=m[k]||[]).push(t)}
   for(const k in m){const a=m[k],q=new THREE.InstancedMesh(geo,mat,a.length);a.forEach((t,i)=>q.setMatrixAt(i,M4(t.x,t.y,t.z,t.rx||0,t.ry||0,t.rz||0,t.s||1,t.sy||t.s||1,t.sz||t.s||1)));
     q.items=a;q.castShadow=cast;q.receiveShadow=recv;q.matrixAutoUpdate=false;q.computeBoundingSphere();scene.add(q);out.push(q);if(far<1e9)cells.push({q,far,c:q.boundingSphere.center,r:q.boundingSphere.radius})}
   return out}

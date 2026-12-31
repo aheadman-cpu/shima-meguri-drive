@@ -22,6 +22,7 @@ function buildWalk(){
 // ---- 足もとの高さ。水は浅いところまで入れる ----
 function foot(x,z,hint=WK.idx){const nr=nearRoad(x,z,hint),g=ground(x,z),sd=sideDist(x,z);let y=surface(x,z,nr),wet=0;
   if(!(nr.d<=30&&Math.abs(nr.lat)<(nr.br?5.1:7)||sd<7)){if((x-LAKE.x)**2+(z-LAKE.z)**2<(LAKE.r+30)**2){if(g<LAKE.y){y=g;wet=LAKE.y-g}}else if(g<0){y=g;wet=-g}}
+  for(const p of HL.pads)if((x-p.x)**2+(z-p.z)**2<82){y=p.y+.12;wet=0}
   for(const s of BUS.stops){const p=s.g.position,dx=x-p.x,dz=z-p.z;if(dx*dx+dz*dz>100)continue;const c=Math.cos(s.g.rotation.y),n=Math.sin(s.g.rotation.y),lx=dx*c-dz*n,lz=dx*n+dz*c;if(lx>4.25&&lx<7.25&&Math.abs(lz)<3.5)y=Math.max(y,p.y+.13)}
   return{y,wet,nr,sd}}
 const doorAt=(o,side=isBus()?1:-1)=>{const b=isBus(),f=b?-.15:.15;return{x:S.x+Math.sin(S.h)*f+Math.cos(S.h)*o*side,z:S.z+Math.cos(S.h)*f-Math.sin(S.h)*o*side}};
@@ -31,26 +32,26 @@ function stand(){let r=null;for(const s of isBus()?[1,-1]:[-1,1]){const p=doorAt
 function setW(p){Object.assign(WK,{x:p.x,z:p.z,y:p.y,wet:p.wet,nr:p.nr,side:p.sd,idx:p.nr.i,v:0,vy:0,up:0})}
 const mixCam=()=>{WK.mix=0;WK.from.copy(cam.position);WK.fromQ.copy(cam.quaternion)};
 
-function hudWalk(){const h=$('hud');h.classList.toggle('walk',WK.on);$('acc').textContent=WK.on?'はしる':'アクセル';$('brk').textContent=WK.on?'ジャンプ':'ブレーキ';$('stick').children[1].textContent=WK.on?'もどる':'とまる';inp.acc=inp.brk=0;setCam()}
+function hudWalk(){const h=$('hud');h.classList.toggle('walk',WK.on);const fl=flying();h.classList.toggle('fly',fl);$('acc').textContent=fl?'上がる':WK.on?'はしる':'アクセル';$('brk').textContent=fl?'下がる':WK.on?'ジャンプ':'ブレーキ';$('stick').children[1].textContent=fl?'さがる':WK.on?'もどる':'とまる';inp.acc=inp.brk=0;setCam()}
 function getOff(){if(WK.on||WK.ask)return;if(busy()){toast(LC.on?'試験のあいだは降りられません':'お仕事が終わってから降りましょう');return}S.auto=false;S.hv=0;refresh();if(Math.abs(S.v)>.1)toast('車を止めて降ります');WK.ask=true;WK.wait=0}
 function outNow(){WK.ask=false;const p=stand();if(!p){toast('ここでは降りられません。陸の上で止まりましょう');return}
   WK.light=S.light;WK.wip=S.wip;S.light=S.wip=S.bl=0;S.v=S.hv=0;if(S.eng!=='off'){S.eng='off';snd.stop()}
   if(S.cam!==1)mixCam();setW(p);WK.a={x:lerp(S.x,p.x,.25),z:lerp(S.z,p.z,.25)};WK.b={x:p.x,z:p.z};WK.on=true;WK.st=1;WK.t=0;WK.h=Math.atan2(p.x-S.x,p.z-S.z);WK.cy=S.h;WK.g.visible=true;WK.g.add(spot,spot.target);snd.door();hudWalk();panel(false);if(!WK.said){WK.said=1;toast('パッドで歩けます。画面をなぞると見まわせます')}else toast('おさんぽに出かけましょう')}
-function getOn(){if(WK.st!==2)return;if(carD()>RIDE){callCar();return}WK.st=3;WK.t=0;WK.a={x:WK.x,z:WK.z};const side=((WK.x-S.x)*Math.cos(S.h)-(WK.z-S.z)*Math.sin(S.h))>0?1:-1;WK.b=doorAt(isBus()?1.3:.95,isBus()?1:side);WK.dur=Math.max(.35,Math.hypot(WK.b.x-WK.x,WK.b.z-WK.z)/4.2);WK.up=0;WK.vy=0}
+function getOn(){if(WK.st===4){heliBtn();return}if(WK.st!==2)return;if(nearHeli()){heliOn();return}if(carD()>RIDE){callCar();return}WK.st=3;WK.t=0;WK.a={x:WK.x,z:WK.z};const side=((WK.x-S.x)*Math.cos(S.h)-(WK.z-S.z)*Math.sin(S.h))>0?1:-1;WK.b=doorAt(isBus()?1.3:.95,isBus()?1:side);WK.dur=Math.max(.35,Math.hypot(WK.b.x-WK.x,WK.b.z-WK.z)/4.2);WK.up=0;WK.vy=0}
 // すぐに車の中へもどす(お仕事や案内を始めるときにも使う)
-function inNow(quiet){if(!WK.on){WK.ask=false;return}if(!quiet&&S.cam!==1)mixCam();WK.on=false;WK.st=0;WK.v=0;WK.g.visible=false;WK.door=quiet?0:1;S.light=WK.light;S.wip=WK.wip;car.add(spot,spot.target);spot.position.set(0,3.1,2.3);camInit=true;hudWalk();if(!quiet){snd.door();setTimeout(()=>{if(!WK.on&&S.eng==='off'&&!LC.on)engine(true)},650);toast('車にのりました')}}
+function inNow(quiet){if(!WK.on){WK.ask=false;return}heliLeave();if(!quiet&&S.cam!==1)mixCam();WK.on=false;WK.st=0;WK.v=0;WK.g.visible=false;WK.door=quiet?0:1;S.light=WK.light;S.wip=WK.wip;car.add(spot,spot.target);spot.position.set(0,3.1,2.3);camInit=true;hudWalk();if(!quiet){snd.door();setTimeout(()=>{if(!WK.on&&S.eng==='off'&&!LC.on)engine(true)},650);toast('車にのりました')}}
 function callCar(){const a=ROADS.map(R=>nearOn(R,WK.x,WK.z)).sort((p,q)=>p.d-q.d)[0],i=a.R.id?clamp(a.i+1,3,a.R.n-4):mod(a.i+1),q=at(i,-1.9,0,a.R);if(Math.hypot(q.x-S.x,q.z-S.z)<14){toast(`車は道で待っています。あと${Math.round(carD())}mです`);return}WK.call=1;placeOn(a.R,i,1);WK.call=0;snd.horn(1);setTimeout(()=>snd.horn(0),260);const d=carD();toast(d<15?'車がきました':`いちばん近い道に車がきました。${Math.round(d)}m先です`)}
 // 行き先を選んで車が移ったら、人もいっしょに移る
-function walkMoved(){if(!WK.on||WK.call)return;const p=stand();if(!p){inNow();return}setW(p);WK.st=2;WK.h=WK.cy=S.h;camInit=true}
+function walkMoved(){if(!WK.on||WK.call)return;heliLeave();const p=stand();if(!p){inNow();return}setW(p);WK.st=2;WK.h=WK.cy=S.h;camInit=true}
 const walkBtn=()=>WK.on?getOn():getOff();
 
 let blockT=0;
 function walkTick(dt){
   if(WK.ask){WK.wait+=dt;if(S.v<0)S.v=Math.min(0,S.v+dt*7);if(Math.abs(S.v)<.12||WK.wait>9)outNow()}
-  const moving=WK.st===1||WK.st===3;WK.door=lerp(WK.door,WK.st===1||WK.st===3&&WK.t>WK.dur-.5?1:0,1-Math.exp(-dt*9));const shown=WK.door>.03&&!isBus()&&(S.cam!==1||WK.on);WK.dg.visible=shown;if(shown)WK.dh.rotation.y=WK.door*1.05;
-  if(!WK.on)return;WK.t+=dt;let sp=0;
-  if(WK.st===1){const u=clamp((WK.t-.35)/.6,0,1);WK.x=lerp(WK.a.x,WK.b.x,u);WK.z=lerp(WK.a.z,WK.b.z,u);WK.g.visible=WK.t>.3;sp=u>0&&u<1?1.6:0;if(WK.t>1){WK.st=2;WK.h=S.h}}
-  else if(WK.st===3){const u=clamp(WK.t/WK.dur,0,1);WK.x=lerp(WK.a.x,WK.b.x,u);WK.z=lerp(WK.a.z,WK.b.z,u);const w=u<1?Math.atan2(WK.b.x-WK.a.x,WK.b.z-WK.a.z):Math.atan2(S.x-WK.x,S.z-WK.z);WK.h+=wrap(w-WK.h)*(1-Math.exp(-dt*12));sp=u<1?(WK.dur>1?4.2:3):0;if(WK.t>WK.dur+.4){inNow();return}}
+  const moving=WK.st===1||WK.st===3;WK.door=lerp(WK.door,!WK.hl&&(WK.st===1||WK.st===3&&WK.t>WK.dur-.5)?1:0,1-Math.exp(-dt*9));const shown=WK.door>.03&&!isBus()&&(S.cam!==1||WK.on);WK.dg.visible=shown;if(shown)WK.dh.rotation.y=WK.door*1.05;
+  if(!WK.on)return;WK.t+=dt;if(WK.st===4){heliFly(dt);return}let sp=0;
+  if(WK.st===1){const u=clamp((WK.t-.35)/.6,0,1);WK.x=lerp(WK.a.x,WK.b.x,u);WK.z=lerp(WK.a.z,WK.b.z,u);WK.g.visible=WK.t>.3;sp=u>0&&u<1?1.6:0;if(WK.t>1){WK.st=2;WK.h=WK.hl?WK.eh:S.h;WK.hl=0}}
+  else if(WK.st===3){const u=clamp(WK.t/WK.dur,0,1);WK.x=lerp(WK.a.x,WK.b.x,u);WK.z=lerp(WK.a.z,WK.b.z,u);const w=u<1?Math.atan2(WK.b.x-WK.a.x,WK.b.z-WK.a.z):Math.atan2((WK.hl?HL.x:S.x)-WK.x,(WK.hl?HL.z:S.z)-WK.z);WK.h+=wrap(w-WK.h)*(1-Math.exp(-dt*12));sp=u<1?(WK.dur>1?4.2:3):0;if(WK.t>WK.dur+.4){WK.hl?heliIn():inNow();return}}
   else{const k=inp.key;let sx=inp.sx,sy=inp.sy;if(k.arrowleft||k.a)sx=-1;if(k.arrowright||k.d)sx=1;if(k.arrowup||k.w)sy=1;if(k.arrowdown||k.s)sy=-1;let l=Math.hypot(sx,sy);if(l>1){sx/=l;sy/=l;l=1}if(l<.14)l=sx=sy=0;const run=inp.acc||k.shift;if(run&&!l){sy=1;l=1}
     WK.cy=wrap(WK.cy+look.y);look.y=0;WK.cy=wrap(WK.cy-Math.sign(sx)*Math.max(0,Math.abs(sx)-.12)*(S.cam===1?1.9:1.25)*dt);
     const want=l?(run?6.4:3)*(.35+.65*l)*(WK.wet>.15?.6:1):0;WK.v=lerp(WK.v,want,1-Math.exp(-dt*(l?7:11)));if(WK.v<.04)WK.v=0;
@@ -69,7 +70,7 @@ function walkTick(dt){
   const um=S.weather===2&&W>.25;WK.umb.visible=um;if(um)WK.arms[0].rotation.set(-1.15,0,0);
   if(WK.st===2)WK.g.visible=S.cam!==1;else if(WK.st===3)WK.g.visible=WK.t<WK.dur+.25;
   const n=Math.max(night,sstep(.6,1,cover)*.25);spot.position.set(-.25,1.15,.3);spot.target.position.set(0,-.7,8);spot.distance=42;spot.angle=.6;spot.intensity=n>.3?42*n:0;
-  if(fr%6===0){const d=carD(),b=$('bRide');b.textContent=d<=RIDE?'車にのる':'車をよぶ';b.dataset.d=d>RIDE?`車まで ${d>950?(d/1000).toFixed(1)+'km':Math.round(d)+'m'}`:''}}
+  if(fr%6===0){const nh=nearHeli(),d=nh?0:carD(),b=$('bRide');b.textContent=nh?'ヘリにのる':d<=RIDE?'車にのる':'車をよぶ';b.dataset.d=d>RIDE?`車まで ${d>950?(d/1000).toFixed(1)+'km':Math.round(d)+'m'}`:''}}
 
 // ---- 歩くときのカメラ ----
 function walkCam(dt){const asp=innerWidth/innerHeight,h=WK.cy+(S.cam===2?look.y:0),y=WK.gy+WK.up*.6;look.t=0;look.p=clamp(look.p,-.75,.9);cam.up.set(0,1,0);

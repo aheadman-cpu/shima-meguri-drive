@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>島めぐりドライブ</title>
-<meta name="description" content="風景を楽しむ3Dドライブゲーム。架空の島の一周道路を、画面のバーチャルパッドで小さなレトロカーを走らせて巡る。衝突はなく、エンジン、ウインカー、ライト、ワイパーを操作でき、季節・天気・時刻・車種も変えられる。バスで停留所を回り、停車の正確さを競うバス運行と、動物を送り届けるタクシー、軽トラの宅配便、見どころのスタンプラリー、安全運転の免許試験もある。信号のある交差点で曲がれる。車を降りて、島を歩いて散歩することもできる。滝やお城、牧場、花火や虹も見られる。ドライビングシミュレーター、ドライブゲーム、癒やし系。">
+<meta name="description" content="風景を楽しむ3Dドライブゲーム。架空の島の一周道路を、画面のバーチャルパッドで小さなレトロカーを走らせて巡る。衝突はなく、エンジン、ウインカー、ライト、ワイパーを操作でき、季節・天気・時刻・車種も変えられる。バスで停留所を回り、停車の正確さを競うバス運行と、動物を送り届けるタクシー、軽トラの宅配便、見どころのスタンプラリー、安全運転の免許試験もある。信号のある交差点で曲がれる。車を降りて、島を歩いて散歩することも、ヘリポートからヘリコプターで空を飛ぶこともできる。滝やお城、牧場、花火や虹も見られる。ドライビングシミュレーター、ドライブゲーム、癒やし系。">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
 <style>
@@ -35,7 +35,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <canvas id="view" aria-label="3Dドライブ画面"></canvas>
 <section id="title">
   <div><h1>島めぐりドライブ</h1><p>海岸、棚田、お城、湖、滝、花の丘、牧場、灯台。ぐるりと一周する道を、好きな速さでどうぞ。何かにぶつかることはありません。</p></div>
-  <div><button id="go" disabled>島を描いています…</button><button id="goJob" class="job" disabled>お仕事やスタンプ集め</button><small>左の丸いパッドを上へ倒すと進み、左右でハンドル。<br>手を離しても、車は道なりに走ります。交差点は、ウインカーを出すと曲がれます。<br>「おりる」を押すと、車を降りて島を歩けます。</small></div>
+  <div><button id="go" disabled>島を描いています…</button><button id="goJob" class="job" disabled>お仕事やスタンプ集め</button><small>左の丸いパッドを上へ倒すと進み、左右でハンドル。<br>手を離しても、車は道なりに走ります。交差点は、ウインカーを出すと曲がれます。<br>「おりる」を押すと、車を降りて島を歩けます。「あそぶ」からヘリコプターにも乗れます。</small></div>
 </section>
 
 <style>
@@ -92,6 +92,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #pop{left:50%;top:50%;margin:-120px 0 0 -100px;width:200px;display:grid;justify-items:center;opacity:0;transition:opacity .4s}#pop canvas{width:180px;height:180px;background:#fffaf0;border-radius:50%;box-shadow:0 5px 0 #17383b44}#pop b{background:var(--paper);border-radius:99px;padding:.2em 1em;margin-top:8px;font-weight:900;font-size:18px}#pop.on{opacity:1;animation:pop .45s cubic-bezier(.3,1.6,.5,1)}@keyframes pop{from{transform:scale(2.2) rotate(-14deg)}}
 #show{position:fixed;inset:0;z-index:3;background:none;width:100%;height:100%}
 #bRide{display:none;min-width:150px;padding:6px 22px;border-radius:99px;background:var(--red);color:#fff;font-size:18px;font-weight:900}#bRide::after{content:attr(data-d);font-size:13px;font-weight:700}#bRide[data-d='']::after{display:none}
+#flyI{display:none;color:#fff;font-weight:900;font-size:clamp(17px,2.6vmin,22px);white-space:pre;text-shadow:0 1px 6px #17383bcc,0 0 2px #17383b}#hud.fly #flyI{display:block}#hud.fly #mid{flex-direction:column;align-items:center}
 #hud.walk #bRide{display:grid}#hud.walk :is(#sig,#sw,#meter,#eng,#bWalk,#bAuto){display:none!important}
 @media(max-width:820px){#sig .k,#sw .k,#menu .k{min-width:48px;padding:5px 5px 4px}.row{gap:6px}#meter{width:clamp(150px,27vw,230px)}#eng{width:70px;height:70px}}
 @media(max-width:660px){#mid{bottom:calc(var(--S) + var(--g) + 88px)}#meter{width:180px}#menu{width:172px}#place{font-size:17px;max-width:92px}#place span{display:none}}
@@ -119,7 +120,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <button class="k" id="bLight" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 5c7 0 9 4 9 7s-2 7-9 7c-2-4-2-10 0-14zM8 7 3 8.5M7.5 12H2.5M8 17l-5-1.5"/></svg><span>ライト</span></button>
   </div>
   <div id="stick"><i>すすむ</i><i>とまる</i><div id="knob"></div></div>
-  <div id="mid"><button class="k" id="bRide">車にのる</button><canvas id="meter" width="700" height="300"></canvas><button class="k" id="eng" aria-pressed="false">エンジン<span>始動</span></button></div>
+  <div id="mid"><div id="flyI"></div><button class="k" id="bRide">車にのる</button><canvas id="meter" width="700" height="300"></canvas><button class="k" id="eng" aria-pressed="false">エンジン<span>始動</span></button></div>
   <div id="ped"><button class="k" id="brk">ブレーキ</button><button class="k" id="acc">アクセル</button></div>
   <div id="bus" hidden><small id="busP"></small><b id="busN"></b><strong id="busD"></strong><div id="busG"><i></i></div></div>
   <div id="busR"></div>
@@ -139,6 +140,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 <script src="taxi.js"></script>
 <script src="play.js"></script>
 <script src="walk.js"></script>
+<script src="heli.js"></script>
 <script src="main.js"></script>
 </body>
 </html>

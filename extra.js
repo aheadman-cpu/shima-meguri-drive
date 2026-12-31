@@ -5,7 +5,7 @@ function sites(){ // 木を植えない場所。地形ができた後、木を�
   const f=mix(9,10,.35),c=ZONES[2][0]+45,r=ZONES[6][0]+26;
   X.f=at(f,46);X.c=at(c,98);X.r=at(r,42);X.fi=f;X.ci=c;X.ri=r;X.wi=mix(1,2,.45)-6;busSites();stampSites();
   SPOTS.push({n:'しぶきの滝',i:f,s:1,go:f-13},{n:'白壁のお城',i:c,s:1,go:c-24},{n:'岬の牧場',i:r,s:1,go:r-12},{n:'観覧車',i:mix(1,2,.45),s:1,go:mix(1,2,.45)-22});
-  const e=(q,R)=>EXCL.push([q.x,q.z,R*R]);e(at(f,26),24);e(at(f,44),30);e(X.c,34);e(at(c,70),18);e(X.r,48);e(at(r-14,30),30);e(at(r+14,30),30)}
+  const e=(q,R)=>EXCL.push([q.x,q.z,R*R]);e(at(f,26),24);e(at(f,44),30);e(X.c,34);e(at(c,70),18);e(X.r,48);e(at(r-14,30),30);e(at(r+14,30),30);heliSites();for(const p of HL.pads)e(p,22)}
 const face=q=>Math.atan2(q.tz,-q.tx); // 道路の方を向く(進行方向の右側に置くもの)
 function build2(){
   // しぶきの滝
@@ -70,7 +70,7 @@ function build2(){
   // 虹
   X.rbM=new THREE.ShaderMaterial({uniforms:{o:{value:0}},transparent:true,depthWrite:false,side:2,blending:THREE.AdditiveBlending,vertexShader:'varying float r;void main(){r=length(position.xy);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float r;uniform float o;void main(){float x=(r-.9)/.1;vec3 c=clamp(vec3(abs(x*5.-1.2-3.8)*-1.+2.2,1.5-abs(x*5.-2.6),1.6-abs(x*5.-1.1)),0.,1.);c.r+=.45*smoothstep(.22,.0,x);gl_FragColor=vec4(c*o*smoothstep(0.,.14,x)*smoothstep(1.,.86,x),1.);}'});
   X.rain=new THREE.Mesh(new THREE.RingGeometry(.9,1,90,1),X.rbM);X.rain.frustumCulled=false;X.rain.visible=false;scene.add(X.rain);
-  buildNet();buildCars();buildBus();buildStops();buildTaxi();buildPlay();buildWalk();
+  buildNet();buildCars();buildBus();buildStops();buildTaxi();buildPlay();buildWalk();buildHeli();
 }
 function seasonX(s){X.koi.forEach(k=>k.on=s===0);X.snowmen.forEach(q=>q.off=s!==3)}
 const FWC=['#ff5a48','#ffc13d','#58d1ff','#7dff8a','#ff86c8','#c79bff','#fff1c0'];

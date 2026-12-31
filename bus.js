@@ -70,7 +70,7 @@ function arrive(d){const e=Math.abs(d),p=e<.8?60:e<2?45:e<3.5?30:10,sm=BUS.hard<
   for(const p of BUS.pax)if(p.st===1){p.st=2;p.t=-j++*.45-.6;p.b=door()}BUS.wait=Math.max(3.2,j*.45+2.4)}
 function busTick(dt){for(const p of BUS.pax){if(p.st===1){p.m.visible=true;p.m.scale.setScalar(1);p.m.position.y=p.a.y+Math.abs(Math.sin(U.time.value*2.2+p.a.x))*.05}
     if(p.st===2||p.st===4){p.t+=dt;const u=clamp(p.t/1.1,0,1);p.m.visible=p.st===2?u<1:p.t>0;p.m.position.lerpVectors(p.a,p.b,u);p.m.position.y+=u>0&&u<1?Math.abs(Math.sin(u*9.42))*.28:0;if(p.t>0&&u<1)p.m.rotation.y=Math.atan2(p.b.x-p.a.x,p.b.z-p.a.z);if(u>=1){if(p.st===2){p.st=3;p.m.visible=false;snd.coin()}else p.st=5}}}
-  BUS.load=BUS.pax.filter(p=>p.st===3||p.st===4&&p.t<=0).length;const o=BUS.hold>0&&BUS.hold<BUS.wait-.8||WK.st%2&&isBus()?1:0;busDoor.position.z=lerp(busDoor.position.z,-.1-o*.47,1-Math.exp(-dt*6));
+  BUS.load=BUS.pax.filter(p=>p.st===3||p.st===4&&p.t<=0).length;const o=BUS.hold>0&&BUS.hold<BUS.wait-.8||WK.st%2&&!WK.hl&&isBus()?1:0;busDoor.position.z=lerp(busDoor.position.z,-.1-o*.47,1-Math.exp(-dt*6));
   if(!BUS.on)return;
   if(BUS.hold){BUS.hold+=dt;if(!BUS.shut&&BUS.hold>BUS.wait-.8){BUS.shut=1;snd.door()}if(BUS.hold>BUS.wait){BUS.hold=BUS.shut=0;S.hv=0;$('busR').classList.remove('on');if(S.bl===-1)blink(-1);if(++BUS.k>=BUS.len)result();else next()}return}
   const f=facing(),d=remain();if(!f){if(!BUS.hint){BUS.hint=1;toast('バス停は反対向きです。「景色」ボタンの中のUターンで向きを変えられます')}}
