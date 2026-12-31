@@ -95,7 +95,7 @@ const lam=(o={})=>new THREE.MeshLambertMaterial(o), vlam=(o={})=>lam({vertexColo
 function blob(r,x,y,z,s=.18){const g=new THREE.IcosahedronGeometry(r,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const X=p.getX(i),Y=p.getY(i),Z=p.getZ(i),k=1+(hash(Math.round(X*50),Math.round(Y*50+Z*77))-.5)*s*2;p.setXYZ(i,X*k,Y*k*.88,Z*k)}g.translate(x,y,z);return g}
 const cells=[];// 距離による表示切替
 const tmpC=new THREE.Color();
-function inst(geo,mat,items,{cell=450,far=1e9,cast=false,recv=false,clr=7}={}){const m={},out=[];if(clr)items=items.filter(t=>sideDist(t.x,t.z)>=clr&&!onPad(t.x,t.z));for(const t of items){const k=Math.floor(t.x/cell)+','+Math.floor(t.z/cell);(m[k]=m[k]||[]).push(t)}
+function inst(geo,mat,items,{cell=450,far=1e9,cast=false,recv=false,clr=7}={}){const m={},out=[];if(clr)items=items.filter(t=>sideDist(t.x,t.z)>=clr&&!blocked(t.x,t.z,clr));for(const t of items){const k=Math.floor(t.x/cell)+','+Math.floor(t.z/cell);(m[k]=m[k]||[]).push(t)}
   for(const k in m){const a=m[k],q=new THREE.InstancedMesh(geo,mat,a.length);a.forEach((t,i)=>q.setMatrixAt(i,M4(t.x,t.y,t.z,t.rx||0,t.ry||0,t.rz||0,t.s||1,t.sy||t.s||1,t.sz||t.s||1)));
     q.items=a;q.castShadow=cast;q.receiveShadow=recv;q.matrixAutoUpdate=false;q.computeBoundingSphere();scene.add(q);out.push(q);if(far<1e9)cells.push({q,far,c:q.boundingSphere.center,r:q.boundingSphere.radius})}
   return out}
@@ -193,7 +193,7 @@ function build(){
   for(const[p,q,br]of segs)if(!br)for(const s of[-1,1]){const o=(x,y,u)=>[x*s,y,u];ribbon(p,q,()=>s>0?[o(3.9,0,0),o(4.7,-.05,.1)]:[o(4.7,-.05,.1),o(3.9,0,0)],dirt,{vlen:4});ribbon(p,q,()=>s>0?[o(4.7,-.05,0),o(8.5,-1.1,.5)]:[o(8.5,-1.1,.5),o(4.7,-.05,0)],set.edgeM,{vlen:8,step:2})}
   // ガードレール
   const railM=lam({color:'#f2f1ea',side:2}),posts=[];
-  const rail=(i0,i1,l)=>{if(i1-i0<2)return;for(const s of BUS.stops)if(l<0&&s.i>i0-3&&s.i<i1+3){rail(i0,s.i-3,l);rail(s.i+3,i1,l);return}ribbon(i0,i1,()=>[[l,.42],[l,.6],[l,.78]],railM,{cast:true});for(let i=i0;i<=i1;i++)posts.push({...at(i,l,.3),ry:0})};
+  const rail=(i0,i1,l)=>{if(i1-i0<2)return;for(const s of[...BUS.stops,{i:AIR.i}])if(l<0&&s.i>i0-3&&s.i<i1+3){rail(i0,s.i-3,l);rail(s.i+3,i1,l);return}ribbon(i0,i1,()=>[[l,.42],[l,.6],[l,.78]],railM,{cast:true});for(let i=i0;i<=i1;i++)posts.push({...at(i,l,.3),ry:0})};
   for(const[p,q]of[[0,A[3]],[A[9],mix(10,11,.2)],[mix(10,11,.62),A[13]],[A[16],b0-1],[b1+1,road.n]])rail(p,q,-4.6);
   inst(cyl(.06,.06,.95,5),railM,posts,{far:260});
   // あかね大橋

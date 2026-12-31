@@ -5,7 +5,7 @@ function sites(){ // 木を植えない場所。地形ができた後、木を�
   const f=mix(9,10,.35),c=ZONES[2][0]+45,r=ZONES[6][0]+26;
   X.f=at(f,46);X.c=at(c,98);X.r=at(r,42);X.fi=f;X.ci=c;X.ri=r;X.wi=mix(1,2,.45)-6;busSites();stampSites();
   SPOTS.push({n:'しぶきの滝',i:f,s:1,go:f-13},{n:'白壁のお城',i:c,s:1,go:c-24},{n:'岬の牧場',i:r,s:1,go:r-12},{n:'観覧車',i:mix(1,2,.45),s:1,go:mix(1,2,.45)-22});
-  const e=(q,R)=>EXCL.push([q.x,q.z,R*R]);e(at(f,26),24);e(at(f,44),30);e(X.c,34);e(at(c,70),18);e(X.r,48);e(at(r-14,30),30);e(at(r+14,30),30);heliSites();for(const p of HL.pads)e(p,22)}
+  const e=(q,R)=>EXCL.push([q.x,q.z,R*R]);e(at(f,26),24);e(at(f,44),30);e(X.c,34);e(at(c,70),18);e(X.r,48);e(at(r-14,30),30);e(at(r+14,30),30);airSites();heliSites();for(const p of HL.pads)e(p,22);railSites()}
 const face=q=>Math.atan2(q.tz,-q.tx); // 道路の方を向く(進行方向の右側に置くもの)
 function build2(){
   // しぶきの滝
@@ -70,7 +70,7 @@ function build2(){
   // 虹
   X.rbM=new THREE.ShaderMaterial({uniforms:{o:{value:0}},transparent:true,depthWrite:false,side:2,blending:THREE.AdditiveBlending,vertexShader:'varying float r;void main(){r=length(position.xy);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying float r;uniform float o;void main(){float x=(r-.9)/.1;vec3 c=clamp(vec3(abs(x*5.-1.2-3.8)*-1.+2.2,1.5-abs(x*5.-2.6),1.6-abs(x*5.-1.1)),0.,1.);c.r+=.45*smoothstep(.22,.0,x);gl_FragColor=vec4(c*o*smoothstep(0.,.14,x)*smoothstep(1.,.86,x),1.);}'});
   X.rain=new THREE.Mesh(new THREE.RingGeometry(.9,1,90,1),X.rbM);X.rain.frustumCulled=false;X.rain.visible=false;scene.add(X.rain);
-  buildNet();buildCars();buildBus();buildStops();buildTaxi();buildPlay();buildWalk();buildHeli();
+  buildNet();buildCars();buildBus();buildStops();buildTaxi();buildPlay();buildWalk();buildHeli();buildRail();buildAir();
 }
 function seasonX(s){X.koi.forEach(k=>k.on=s===0);X.snowmen.forEach(q=>q.off=s!==3)}
 const FWC=['#ff5a48','#ffc13d','#58d1ff','#7dff8a','#ff86c8','#c79bff','#fff1c0'];
@@ -82,7 +82,7 @@ function tickX(dt){const t=U.time.value,cx=cam.position.x,cz=cam.position.z;
   X.wT.offset.y=(t*.85)%1;X.wM.color.setScalar(lerp(1,.24,night)*lerp(1,.8,sstep(.35,1,cover)));X.mist.forEach((s,k)=>{const u=(t*.35+k*.143)%1;s.position.y=.8+u*4.5;s.scale.setScalar(3+u*5);s.material.opacity=.42*(1-u)*Math.sin(u*3.1)*lerp(1,.25,night)});
   for(const b of X.beasts){const D=Math.hypot(b.x-cx,b.z-cz);b.m.visible=D<480;if(D>260)continue;const w=Math.sin(t*.22+b.p)>.35&&!b.k;if(w){b.h+=Math.sin(t*.4+b.p*3)*dt*.5;if(Math.hypot(b.x-b.cx,b.z-b.cz)>7)b.h=Math.atan2(b.cx-b.x,b.cz-b.z);b.x+=Math.sin(b.h)*dt*.5;b.z+=Math.cos(b.h)*dt*.5}b.m.position.set(b.x,ground(b.x,b.z)-.04+(w?Math.abs(Math.sin(t*5+b.p))*.05:0),b.z);b.m.rotation.set(!w&&!b.k?Math.max(0,Math.sin(t*.5+b.p))*.13:0,b.h+(b.k?Math.sin(t*.35+b.p)*.4:0),0)}
   for(const s of X.swan){const a=s.a+t*s.v;s.s.position.set(LAKE.x+Math.cos(a)*s.r,LAKE.y-.12+Math.sin(t*1.3+s.a)*.05,LAKE.z+Math.sin(a)*s.r);s.s.rotation.set(0,-a+(s.v>0?0:Math.PI),Math.sin(t+s.a)*.03)}
-  const fa=1.45+Math.sin(t*.0035)*.75,fd=Math.cos(t*.0035)>0?1:-1;X.ferry.position.set(Math.cos(fa)*1760,-.4+Math.sin(t*.8)*.25,Math.sin(fa)*1760);X.ferry.rotation.y=Math.atan2(-Math.sin(fa)*fd,Math.cos(fa)*fd);
+  const fa=1+Math.sin(t*.0035)*.5,fd=Math.cos(t*.0035)>0?1:-1;X.ferry.position.set(Math.cos(fa)*1760,-.4+Math.sin(t*.8)*.25,Math.sin(fa)*1760);X.ferry.rotation.y=Math.atan2(-Math.sin(fa)*fd,Math.cos(fa)*fd);
   const sea=zoneNow===0||zoneNow>=6;for(const d of X.dol){d.t+=dt;if(d.t>7||!d.q&&d.t>0){d.t=0;const S=F(),p=at(S.idx+(Math.sin(S.h)*road.s[S.idx].tx+Math.cos(S.h)*road.s[S.idx].tz>0?1:-1)*(24+Math.random()*22),-(105+Math.random()*50));d.q=sea&&ground(p.x,p.z)<-1.6?p:null;if(!d.q)d.t=5}
     const u=d.t/1.5;d.m.visible=!!d.q&&u>0&&u<1;if(d.m.visible){const l=u*10-5;d.m.scale.setScalar(1.7);d.m.position.set(d.q.x+d.q.tx*l,-1.4+Math.sin(u*Math.PI)*4.6,d.q.z+d.q.tz*l);d.m.rotation.set(-Math.cos(u*Math.PI)*.95,Math.atan2(d.q.tx,d.q.tz),0,'YXZ')}}
   for(const k of X.koi){const g=k.g.position;k.g.visible=!!k.on&&Math.hypot(g.x-cx,g.z-cz)<700;if(k.g.visible)k.f.forEach((m,j)=>{m.rotation.set(.12+Math.sin(t*2.3+k.p+j)*.13,.9+Math.sin(t*1.1+k.p+j*.7)*.28,Math.sin(t*3+j)*.08)})}

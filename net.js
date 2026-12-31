@@ -7,7 +7,7 @@ const idxOn=(R,i)=>R.id?clamp(Math.round(i),0,R.n-1):((Math.round(i)%R.n)+R.n)%R
 function nearOn(R,x,z){let bi=0,bd=1e9;for(let i=0;i<R.n;i++){const q=R.s[i],d=(q.x-x)**2+(q.z-z)**2;if(d<bd){bd=d;bi=i}}
   const q=R.s[bi],dx=x-q.x,dz=z-q.z,al=dx*q.tx+dz*q.tz,nb=R.s[idxOn(R,bi+(al>0?1:-1))];return{i:bi,lat:-dx*q.tz+dz*q.tx,d:Math.sqrt(bd),y:lerp(q.y,nb.y,clamp(Math.abs(al)/R.ds,0,1)),br:false,R}}
 function sideDist(x,z){const u=clamp(Math.round((x+HALF)/CELL),0,N),v=clamp(Math.round((z+HALF)/CELL),0,N);if(SDG[v*G+u]>45)return 99;let b=1e9;for(let k=1;k<ROADS.length;k++)for(const q of ROADS[k].s)b=Math.min(b,(q.x-x)**2+(q.z-z)**2);return Math.sqrt(b)}
-const cull=(a,r)=>{for(let i=a.length-1;i>=0;i--)if(sideDist(a[i].x,a[i].z)<r)a.splice(i,1)};
+const cull=(a,r)=>{for(let i=a.length-1;i>=0;i--)if(sideDist(a[i].x,a[i].z)<r||railD(a[i].x,a[i].z)<r)a.splice(i,1)};
 const jNear=i=>Math.min(999,...NET.J.filter(j=>j.m!==undefined).map(j=>{const d=(((i-j.m)%road.n)+road.n)%road.n;return Math.min(d,road.n-d)}));
 function makeNet(){
   const site=c=>{let b=c,bs=1e9;for(let i=c-32;i<=c+32;i++){const m=idxOn(road,i),q=road.s[m];if(at(i+9).br||at(i-9).br)continue;let k=0;for(let e=-6;e<=6;e+=2)k=Math.max(k,Math.abs(at(i+e).k));const s=k*170+Math.abs(at(i+3).y-at(i-3).y)*.5+Math.abs(i-c)*.02+(ZONES.some((z,n)=>Math.abs(z[0]+(n?0:5)-m)<6)?5:0);if(s<bs){bs=s;b=m}}return b};

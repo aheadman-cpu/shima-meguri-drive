@@ -2,12 +2,13 @@
 // ===== ヘリポートとヘリコプター =====
 // 人が乗っているあいだは WK.st===4。どのヘリポートにも、近づくとヘリが待っている
 const HL={pads:[],x:0,y:0,z:0,h:0,v:0,vy:0,yaw:0,sp:0,gy:0,land:true,ap:null,look:0,pit:0,rol:0,warn:0,said:0,tip:0};
+const HL0=HL;HL.view=[-.3,1.72,.72,14,26];
 const flying=()=>WK.on&&WK.st===4,padNear=(x,z)=>HL.pads.map(p=>({p,d:Math.hypot(p.x-x,p.z-z)})).sort((a,b)=>a.d-b.d)[0];
 const onPad=(x,z)=>HL.pads.some(p=>(p.x-x)**2+(p.z-z)**2<256);
 
 function heliSites(){ // 平らで、道や見どころと重ならない場所を選び、地面をならす
   const L=[['海岸ヘリポート',26,0],['まんなか町ヘリポート',NET.J[4].arms[0].i+16,1],['湖ヘリポート',ZONES[3][0]+24,0],['峠ヘリポート',mix(11,12,.45)+34,0],['花の丘ヘリポート',A[14]+34,0],['灯台ヘリポート',nearRoad(1300,310).i+22,0]];
-  for(const[n,c,r]of L){let b=null,bs=1e9;const R=ROADS[r];for(let i=c-26;i<=c+26;i+=2)for(const l of[-46,-40,-34,34,40,46,58]){const q=at(i,l,0,R);let lo=1e9,hi=-1e9;for(let k=0;k<9;k++){const a=k*.785,e=k<8?17:0,h=ground(q.x+Math.cos(a)*e,q.z+Math.sin(a)*e);lo=Math.min(lo,h);hi=Math.max(hi,h)}
+  for(const[n,c,r]of L){let b=null,bs=1e9;const R=ROADS[r];for(let i=c-26;i<=c+26;i+=2)for(const l of n[0]==='湖'?[-34,-40,-46,-54]:[-46,-40,-34,34,40,46,58]){const q=at(i,l,0,R);let lo=1e9,hi=-1e9;for(let k=0;k<9;k++){const a=k*.785,e=k<8?17:0,h=ground(q.x+Math.cos(a)*e,q.z+Math.sin(a)*e);lo=Math.min(lo,h);hi=Math.max(hi,h)}
       const lk=Math.hypot(q.x-LAKE.x,q.z-LAKE.z);if(lo<3||chan(q.x,q.z)<130||lk<LAKE.r+42||RDat(q.x,q.z)<31||sideDist(q.x,q.z)<31||EXCL.some(e=>Math.hypot(e[0]-q.x,e[1]-q.z)<Math.sqrt(e[2])+17))continue;
       const s=(hi-lo)*1.4+Math.abs(at(i,0,0,R).y-(hi+lo)/2)*.6+Math.abs(i-c)*.08+Math.abs(l)*.03;if(s<bs){bs=s;b={n,r,i:idxOn(R,i),l,x:q.x,z:q.z,y:(hi+lo)/2}}}
     if(b)HL.pads.push(b)}
@@ -76,7 +77,7 @@ function heliFly(dt){const k=inp.key;let sx=inp.sx,sy=inp.sy,up=inp.acc||k[' ']?
   HL.nd.forEach((m,i)=>m.rotation.z=[HL.v/34*2.4-1.2,HL.alt/300*4.8-2.4,-HL.vy*.15,-HL.rol*2][i]);
   if(fr%6===0){const b=$('bRide');b.textContent=HL.land?'ヘリをおりる':HL.ap?'自動で飛行中':'ヘリポートへ';b.dataset.d=HL.land?'':HL.ap?`${HL.ap.n}まで ${km(Math.hypot(HL.ap.x-HL.x,HL.ap.z-HL.z))}`:'自動で着陸';$('flyI').textContent=`高さ ${Math.max(0,Math.round(HL.alt))}m　${Math.round(Math.abs(HL.v)*3.6)}km/h`}}
 function heliBtn(){if(HL.land){heliOff();return}if(HL.ap)return;HL.ap=padNear(HL.x,HL.z).p;HL.near=null;toast(HL.ap.n+'へ自動で向かいます')}
-function heliCam(dt){const asp=innerWidth/innerHeight;HL.look=wrap(HL.look+look.y);look.y=0;if(look.t>0)look.t-=dt;else if(Math.abs(HL.v)>3){const e=Math.exp(-dt*1.2);HL.look*=e;look.p*=e}look.p=clamp(look.p,-.6,1.1);if(camInit)HL.ch=HL.h;HL.ch=wrap((HL.ch??HL.h)+wrap(HL.h-(HL.ch??HL.h))*(1-Math.exp(-dt*2.4)));cam.up.set(0,1,0);
-  if(S.cam===1){cam.near=.15;cam.fov=asp<1?84:68;HL.g.updateWorldMatrix(true,false);tv.set(-.3,1.72,.72);HL.g.localToWorld(tv);cam.position.copy(tv);const p=-.1-look.p;tw.set(-.3+Math.sin(HL.look)*Math.cos(p),1.72+Math.sin(p),.72+Math.cos(HL.look)*Math.cos(p));HL.g.localToWorld(tw);cam.lookAt(tw)}
-  else{const far=S.cam===2;cam.near=.6;cam.fov=asp<1?70:58;const h=HL.ch+HL.look,D=(far?26:14)+Math.abs(HL.v)*.07,p=clamp((far?.36:.24)+look.p,-.1,1.35);tv.set(HL.x-Math.sin(h)*Math.cos(p)*D,HL.y+2+Math.sin(p)*D,HL.z-Math.cos(h)*Math.cos(p)*D);tv.y=Math.max(tv.y,lvl(foot(tv.x,tv.z,-1))+.8);cp.copy(tv);cam.position.copy(tv);const a=Math.max(0,Math.cos(HL.look))*4;cam.lookAt(HL.x+Math.sin(HL.h)*a,HL.y+1.7,HL.z+Math.cos(HL.h)*a)}
+function heliCam(dt,HL=HL0,V=HL0.view){const asp=innerWidth/innerHeight;HL.look=wrap(HL.look+look.y);look.y=0;if(look.t>0)look.t-=dt;else if(Math.abs(HL.v)>3){const e=Math.exp(-dt*1.2);HL.look*=e;look.p*=e}look.p=clamp(look.p,-.6,1.1);if(camInit)HL.ch=HL.h;HL.ch=wrap((HL.ch??HL.h)+wrap(HL.h-(HL.ch??HL.h))*(1-Math.exp(-dt*2.4)));cam.up.set(0,1,0);
+  if(S.cam===1){cam.near=.15;cam.fov=asp<1?84:68;HL.g.updateWorldMatrix(true,false);tv.set(V[0],V[1],V[2]);HL.g.localToWorld(tv);cam.position.copy(tv);const p=-.1-look.p;tw.set(V[0]+Math.sin(HL.look)*Math.cos(p),V[1]+Math.sin(p),V[2]+Math.cos(HL.look)*Math.cos(p));HL.g.localToWorld(tw);cam.lookAt(tw)}
+  else{const far=S.cam===2;cam.near=.6;cam.fov=asp<1?70:58;const h=HL.ch+HL.look,D=(far?V[4]:V[3])+Math.abs(HL.v)*.07,p=clamp((far?.36:.24)+look.p,-.1,1.35);tv.set(HL.x-Math.sin(h)*Math.cos(p)*D,HL.y+2+Math.sin(p)*D,HL.z-Math.cos(h)*Math.cos(p)*D);tv.y=Math.max(tv.y,lvl(foot(tv.x,tv.z,-1))+.8);cp.copy(tv);cam.position.copy(tv);const a=Math.max(0,Math.cos(HL.look))*4;cam.lookAt(HL.x+Math.sin(HL.h)*a,HL.y+1.7,HL.z+Math.cos(HL.h)*a)}
   cam.setViewOffset(innerWidth,innerHeight,0,innerHeight*(S.cam===1?0:.05),innerWidth,innerHeight)}
